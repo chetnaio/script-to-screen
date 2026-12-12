@@ -1,0 +1,34 @@
+{
+ "title": "I texted 100 millionaires for $1",
+ "canvas": {
+  "w": 1920,
+  "h": 1080
+ },
+ "bg": "#101014",
+ "beats": [
+  {
+   "id": "b1_ask",
+   "script": "I texted a hundred millionaires and asked every single one of them for one dollar. Some of them actually answered.",
+   "scene": "scenes/imessage_ask.json",
+   "mode": "recreated"
+  },
+  {
+   "id": "b2_inbox",
+   "script": "By morning my inbox was flooded with replies, and some of them were hilarious. This guy even sent the dollar.",
+   "scene": "scenes/gmail_replies.json",
+   "mode": "recreated"
+  },
+  {
+   "id": "b3_stat",
+   "script": "So how many replied? Thirty seven out of a hundred.",
+   "scene": "scenes/stat_replied.json",
+   "mode": "recreated"
+  },
+  {
+   "id": "b4_thumb",
+   "script": "Then I made the thumbnail, uploaded it, wrote the title and hit publish.",
+   "scene": "scenes/youtube_thumbnail.json",
+   "mode": "recreated"
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+{
+ "beats": [
+  {
+   "id": "hook",
+   "t0": 0.4,
+   "t1": 6.95,
+   "line": "YouTube just got killed, so you can now connect runnable to YouTube and it runs your channel for you.",
+   "rec": "Proof first: the finished output in the Runable chat (SEO title, 3 hooks, description), slow push-in"
+  },
+  {
+   "id": "setup",
+   "t0": 7.1,
+   "t1": 11.58,
+   "line": "It takes about 30 seconds to set up, so let me show you.",
+   "rec": "Runable home screen, cursor idle; real stopwatch from the recording starts here"
+  },
+  {
+   "id": "s1",
+   "t0": 11.73,
+   "t1": 14.15,
+   "line": "First, open runnable and go to plugins.",
+   "rec": "Runable sidebar, click Plugins"
+  },
+  {
+   "id": "s2",
+   "t0": 14.3,
+   "t1": 16.02,
+   "line": "Search YouTube and click connect.",
+   "rec": "Plugins page: type YouTube in search, click Connect on the YouTube card"
+  },
+  {
+   "id": "s3",
+   "t0": 16.17,
+   "t1": 20.31,
+   "line": "Sign in with the channel you want to run and approve it.",
+   "rec": "Google sign-in: pick the channel account, then the consent screen, click Allow. Email address blurred"
+  },
+  {
+   "id": "s4",
+   "t0": 20.46,
+   "t1": 23.56,
+   "line": "Once it says connected, go back to the chat.",
+   "rec": "Plugins page shows YouTube: Connected, then click back to the chat"
+  },
+  {
+   "id": "fun",
+   "t0": 23.71,
+   "t1": 25.09,
+   "line": "Now the fun part.",
+   "rec": "New chat, video file dragged in (attached chip visible)"
+  },
+  {
+   "id": "p1",
+   "t0": 25.24,
+   "t1": 30.76,
+   "line": "Type: write an SEO title for this video, under 60 characters, with the main keyword first.",
+   "rec": "Chat input: typing prompt line 1"
+  },
+  {
+   "id": "p2",
+   "t0": 30.91,
+   "t1": 34.36,
+   "line": "Then: give me three hooks for the first 3 seconds.",
+   "rec": "Chat input: typing prompt line 2"
+  },
+  {
+   "id": "p3",
+   "t0": 34.51,
+   "t1": 37.27,
+   "line": "Pick the strongest one and write the description.",
+   "rec": "Chat input: typing prompt line 3"
+  },
+  {
+   "id": "send",
+   "t0": 37.42,
+   "t1": 39.83,
+   "line": "Hit send and watch it do it.",
+   "rec": "Click send, reply starts streaming"
+  },
+  {
+   "id": "output",
+   "t0": 39.98,
+   "t1": 43.98,
+   "line": null,
+   "rec": "The real reply, sped up 2-3x: title (char count shown), the 3 hooks with the picked one highlighted, the description scrolling. No voice, music + typing SFX"
+  },
+  {
+   "id": "cta",
+   "t0": 44.13,
+   "t1": 48.72,
+   "line": "Just comment YOUTUBE and I'll share the full step-by-step guide with you.",
+   "rec": "Last frame of the output held under the CTA card"
+  }
+ ],
+ "total": 48.72
+}

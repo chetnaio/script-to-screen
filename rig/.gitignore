@@ -1,0 +1,12 @@
+models/
+node_modules/
+cam/
+cut/
+out/
+input/
+audio.wav
+plate.jpg
+words.json
+words-test.json
+clip.js
+*.log

@@ -1,0 +1,42 @@
+{
+ "template": "imessage",
+ "duration": 10,
+ "canvas": {
+  "w": 1080,
+  "h": 1920
+ },
+ "contact": {
+  "name": "Marcus Delaney"
+ },
+ "clock": "9:41",
+ "dateLabel": "Today",
+ "timeLabel": "9:02 AM",
+ "messages": [
+  {
+   "from": "me",
+   "text": "Hey, quick one. Can you send me $1? I'll explain after.",
+   "typeAt": 0.5,
+   "at": 2.6
+  },
+  {
+   "from": "them",
+   "text": "lol who is this",
+   "typingFrom": 3.2,
+   "at": 4.2
+  },
+  {
+   "from": "me",
+   "text": "I'm making a video. Just $1, promise.",
+   "typeAt": 4.8,
+   "at": 6.4,
+   "readAt": 7.6
+  },
+  {
+   "from": "them",
+   "text": "Sent. Don't make it weird.",
+   "typingFrom": 7.0,
+   "at": 8.0
+  }
+ ],
+ "cursor": []
+}

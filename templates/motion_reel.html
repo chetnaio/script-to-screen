@@ -1,0 +1,441 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- motion_reel: 9:16 "focus card" motion-graphics reel. One UI element at a time, big enough to read on a phone,
+     on a designed Runable background, cut on the phrase, word captions, explainer graphics, eased cursor.
+     Pure function of t: window.__seek(t). window.__motion(t) > 0 asks render.py for motion-blur subframes. -->
+<style>
+@font-face{font-family:IDG;src:url(assets/runable/IDGroteskRegular.woff2) format('woff2');font-weight:400}
+@font-face{font-family:IDG;src:url(assets/runable/IDGroteskMedium.woff2) format('woff2');font-weight:500}
+@font-face{font-family:IDG;src:url(assets/runable/IDGroteskSemibold.woff2) format('woff2');font-weight:600}
+@font-face{font-family:IDG;src:url(assets/runable/IDGroteskBold.woff2) format('woff2');font-weight:700}
+@font-face{font-family:Anton;src:url(assets/fonts/Anton-Regular.ttf)}
+@font-face{font-family:Sat;src:url(assets/runable/SatoshiMedium.woff2) format('woff2');font-weight:500}
+:root{--ink:#1B140E;--ink2:#180F08;--cream:#FEFAF6;--paper:#FEFDFB;--raised:#F7F4F1;--muted:#6B5A50;--hair:#EBE5E0;--cy:#00E7FF;--cyw:rgba(0,231,255,.16);--cyb:rgba(0,231,255,.45);--teal:#00738F}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{margin:0;overflow:hidden}
+body{font-family:IDG,sans-serif;color:var(--ink2);-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;background:var(--cream)}
+#bg,#dots,#grain{position:absolute;inset:0}
+#dots{background-image:radial-gradient(circle,rgba(27,20,14,.15) 1.7px,transparent 2px);background-size:40px 40px;-webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 45%,#000 30%,transparent 100%)}
+#grain{opacity:.05;mix-blend-mode:multiply}
+.shot{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px 860px;will-change:transform,opacity}
+.inner{position:absolute;inset:0;transform-origin:540px 860px}
+.card{position:absolute;background:var(--paper);border:1.5px solid var(--hair);border-radius:40px;box-shadow:0 40px 90px -20px rgba(27,20,14,.22),0 8px 22px rgba(27,20,14,.06)}
+.lbl{font:600 24px/1 IDG;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:10px;border-radius:999px;font:600 26px/1 IDG;padding:12px 20px;white-space:nowrap}
+.cyanpill{background:var(--cyw);color:var(--teal);border:1.5px solid var(--cyb)}
+.inkpill{background:var(--ink);color:var(--cream)}
+.hl{position:absolute;inset:-6px -14px;border-radius:22px;background:var(--cyw);border:2px solid var(--cyb);transform-origin:0 50%}
+.w{display:inline-block;transform-origin:50% 80%}
+/* captions */
+#cap{position:absolute;left:0;width:1080px;top:1450px;text-align:center;font:700 92px/1.05 IDG;letter-spacing:-.04em;color:var(--ink2);z-index:50}
+#cap .cw{display:inline-block;margin:0 .13em;position:relative;transform-origin:50% 90%}
+#cap .cw.k{color:var(--ink2)}
+#cap .cw.k::before{content:'';position:absolute;inset:.06em -.16em -.02em;background:var(--cy);border-radius:.16em;z-index:-1;transform:scaleX(var(--sx,1));transform-origin:0 50%}
+/* timer */
+#timer{position:absolute;left:50%;top:118px;height:96px;padding:0 34px 0 22px;border-radius:999px;background:var(--ink);color:var(--cream);display:flex;align-items:center;gap:18px;font:600 50px/1 IDG;letter-spacing:-.01em;z-index:60;box-shadow:0 20px 50px -14px rgba(27,20,14,.45);font-variant-numeric:tabular-nums;transform-origin:50% 50%}
+#cursor{position:absolute;left:0;top:0;width:64px;height:64px;z-index:90;filter:drop-shadow(0 6px 10px rgba(0,0,0,.28));transform-origin:8px 6px}
+#ripple{position:absolute;width:120px;height:120px;border-radius:50%;border:6px solid var(--cy);z-index:89;opacity:0}
+</style></head>
+<body><div id="stage"><div id="bg"></div><div id="dots"></div><svg id="grain" width="1080" height="1920"><filter id="gn"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/></filter><rect width="1080" height="1920" filter="url(#gn)"/></svg></div>
+<script src="assets/runable/icons.js"></script>
+<script src="assets/runable/thumbs.js"></script>
+<script>
+(document.fonts?document.fonts.ready:Promise.resolve()).then(function(){
+const S = window.SCENE || {};
+const W = 1080, Hh = 1920;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), lerp=(a,b,k)=>a+(b-a)*k;
+const prog=(t,s,d)=>clamp((t-s)/Math.max(d,1e-6));
+const E={
+  expoOut:x=>x>=1?1:1-Math.pow(2,-10*x),
+  expoInOut:x=>x<=0?0:x>=1?1:x<.5?Math.pow(2,20*x-10)/2:(2-Math.pow(2,-20*x+10))/2,
+  cubicInOut:x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,
+  cubicIn:x=>x*x*x,
+  backOut:x=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)},
+  // critically-damped-ish spring with a single small overshoot
+  spring:x=>x>=1?1:1-Math.exp(-7*x)*Math.cos(9*x*0.92),
+};
+const $=(h)=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const stage=document.getElementById('stage');
+const RI=window.RI;
+const cues=[];
+const cue=(t,type,note)=>cues.push({t:+t.toFixed(3),type,note});
+const shots=(S.shots||[]);
+const DUR=S.duration||(shots.length?shots[shots.length-1].t1:5);
+
+// ---------- background: soft drifting washes (deterministic) ----------
+const bg=document.getElementById('bg');
+function drawBg(t){
+  const a=Math.sin(t*.25)*40, b=Math.cos(t*.2)*50;
+  bg.style.background=`radial-gradient(900px 700px at ${180+a}px ${300+b}px, rgba(0,231,255,.12), transparent 70%),`+
+    `radial-gradient(1000px 800px at ${900-b}px ${1500+a}px, rgba(255,196,160,.22), transparent 70%), var(--cream)`;
+}
+
+// ---------- word pop helper ----------
+function words(text,cls=''){return text.split(' ').map(w=>`<span class="w ${cls}">${w}</span>`).join(' ')}
+function popWords(els,u,start,step=.06,dur=.32){els.forEach((e,i)=>{const k=prog(u,start+i*step,dur);const s=E.backOut(k);e.style.opacity=clamp(k*2.5);e.style.transform=`translateY(${(1-E.expoOut(k))*40}px) scale(${.82+.18*s})`})}
+function rise(el,u,start,dur=.45,dist=70){const k=prog(u,start,dur),e=E.expoOut(k);el.style.opacity=clamp(k*2.2);el.style.transform=`translateY(${(1-e)*dist}px) scale(${.95+.05*e})`;return k}
+function popIn(el,u,start,dur=.42,from=.6){const k=prog(u,start,dur);el.style.opacity=clamp(k*3);el.style.transform=`scale(${from+(1-from)*E.backOut(k)})`;return k}
+function typeText(text,u,start,cps){return text.slice(0,Math.max(0,Math.min(text.length,Math.floor((u-start)*cps))))}
+const caret='<span style="display:inline-block;width:4px;height:1.05em;background:var(--ink);vertical-align:-.15em;margin-left:3px;border-radius:2px;opacity:CO"></span>';
+
+// ---------- cursor (global layer, canvas coords) ----------
+const cur=$(`<div id="cursor"><svg width="64" height="64" viewBox="0 0 24 24"><path d="M4 2l15 9.5-6.6 1.3 3.9 6.9-2.7 1.5-3.9-6.9L5 18.2z" fill="#111" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg></div>`);
+const rip=$('<div id="ripple"></div>');
+stage.appendChild(rip);stage.appendChild(cur);
+// path: [{t,x,y,click?}] absolute time; arcs between keys, eased in/out, slight settle
+function cursorAt(path,t){
+  if(!path||!path.length||t<path[0].t-.25||t>path[path.length-1].t+(path[path.length-1].hold||.4))return null;
+  let x=path[0].x,y=path[0].y;
+  for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i];
+    if(t<=b.t){const k=E.cubicInOut(prog(t,a.t,b.t-a.t));const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1;const arc=Math.sin(Math.PI*k)*Math.min(140,len*.18);
+      x=a.x+dx*k+(-dy/len)*arc;y=a.y+dy*k+(dx/len)*arc;break}
+    x=b.x;y=b.y}
+  return {x,y};
+}
+
+// ---------- shot builders ----------
+const B={}, U={};
+// HOOK: headline + finished result card (proof first)
+B.result=(sh)=>{const r=sh.result||{};
+  const el=$(`<div class="inner">
+   <div class="hd" style="position:absolute;left:60px;width:960px;top:${sh.headTop||170}px;text-align:center;font:700 96px/1.02 IDG;letter-spacing:-.05em">${(sh.headline||[]).map(l=>`<div>${l.split(' ').map(w=>w==='{yt}'?`<span class="w" style="vertical-align:-10px">${RI.youtube(104)}</span>`:`<span class="w">${esc(w)}</span>`).join(' ')}</div>`).join('')}</div>
+   <div class="card rc" style="left:70px;width:940px;top:${sh.cardTop||480}px;padding:46px 50px 50px">
+     <div style="display:flex;align-items:center;gap:16px;font:600 32px IDG"><span style="color:var(--ink)">${RI.logo(40)}</span>Runable<span class="pill cyanpill dn" style="margin-left:auto;font-size:24px">${RI.check?'':''}✓ Done</span></div>
+     <div style="height:1.5px;background:var(--hair);margin:30px 0 28px"></div>
+     <div class="lbl">SEO title</div>
+     <div class="rt" style="font:600 46px/1.18 IDG;letter-spacing:-.02em;margin-top:16px">${esc(r.title||'')}</div>
+     <div class="tg pill cyanpill" style="margin-top:18px">${esc(r.titleTag||'')}</div>
+     <div class="lbl" style="margin-top:40px">${esc(r.hooksLabel||'Hooks')}</div>
+     <div class="hooks" style="margin-top:12px">${(r.hooks||[]).map((h,i)=>`<div class="hk" style="position:relative;display:flex;gap:20px;align-items:flex-start;font:500 34px/1.28 IDG;padding:18px 0">${i===r.best?'<div class="hl"></div>':''}<span style="position:relative;flex:none;width:46px;height:46px;border-radius:50%;background:var(--raised);font:600 24px/46px IDG;text-align:center">${i+1}</span><span style="position:relative">${esc(h)}${i===r.best?' <span class="pill inkpill bt" style="font-size:22px;padding:9px 16px;vertical-align:4px;margin-left:6px">Strongest</span>':''}</span></div>`).join('')}</div>
+   </div></div>`);
+  sh._q={hw:[...el.querySelectorAll('.hd .w')],card:el.querySelector('.rc'),hk:[...el.querySelectorAll('.hk')],hl:el.querySelector('.hl'),bt:el.querySelector('.bt'),tg:el.querySelector('.tg'),dn:el.querySelector('.dn')};
+  cue(sh.t0+.05,'hook_slam','headline');cue(sh.t0+.3,'whoosh','result card rises');
+  const best=(r.best??-1);cue(sh.t0+(sh.hlAt||1.5),'chip_pop','strongest hook highlighted');
+  return el};
+U.result=(sh,u)=>{const q=sh._q;popWords(q.hw,u,0,.07);rise(q.card,u,.28,.6,140);
+  q.hk.forEach((h,i)=>rise(h,u,.6+i*.1,.45,30));popIn(q.tg,u,.55,.4,.5);popIn(q.dn,u,.45,.4,.5);
+  if(q.hl){const k=E.expoOut(prog(u,sh.hlAt||1.5,.45));q.hl.style.transform=`scaleX(${k})`;q.hl.style.opacity=k?1:0}
+  if(q.bt)popIn(q.bt,u,(sh.hlAt||1.5)+.2,.4,.3)};
+
+// CONNECT: explainer graphic, two app tiles, a line draws, a check lands
+B.connect=(sh)=>{const el=$(`<div class="inner">
+   <div class="ta card" style="left:150px;top:600px;width:270px;height:270px;border-radius:72px;background:var(--ink);border:none;display:flex;align-items:center;justify-content:center;color:var(--cream)">${RI.logo(150)}</div>
+   <div class="tb card" style="left:660px;top:600px;width:270px;height:270px;border-radius:72px;display:flex;align-items:center;justify-content:center">${RI.youtube(160)}
+     <div class="ck" style="position:absolute;right:-22px;top:-22px;width:96px;height:96px;border-radius:50%;background:#16A34A;border:6px solid var(--cream);display:flex;align-items:center;justify-content:center"><svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div></div>
+   <svg class="ln" style="position:absolute;left:0;top:0" width="1080" height="1920"><path d="M432 735 C 500 690, 580 690, 648 735" fill="none" stroke="#1B140E" stroke-width="7" stroke-linecap="round" stroke-dasharray="4 18"/><circle class="dot" r="13" fill="#00E7FF" stroke="#1B140E" stroke-width="4"/></svg>
+   <div class="la" style="position:absolute;left:150px;width:270px;top:900px;text-align:center;font:600 38px IDG">Runable</div>
+   <div class="lb" style="position:absolute;left:660px;width:270px;top:900px;text-align:center;font:600 38px IDG">YouTube</div>
+   <div style="position:absolute;left:0;width:1080px;top:1030px;text-align:center"><span class="cp pill cyanpill" style="font-size:36px;padding:18px 30px">✓ Connected</span></div>
+  </div>`);
+  const p=el.querySelector('.ln path');sh._q={ta:el.querySelector('.ta'),tb:el.querySelector('.tb'),ck:el.querySelector('.ck'),p,dot:el.querySelector('.dot'),la:el.querySelector('.la'),lb:el.querySelector('.lb'),cp:el.querySelector('.cp')};
+  cue(sh.t0+.05,'chip_pop','tile');cue(sh.t0+.2,'chip_pop','tile');cue(sh.t0+(sh.checkAt||1.35),'success','connected check');
+  return el};
+U.connect=(sh,u)=>{const q=sh._q,ca=sh.checkAt||1.35;popIn(q.ta,u,0,.5,.4);popIn(q.tb,u,.14,.5,.4);rise(q.la,u,.2,.4,24);rise(q.lb,u,.3,.4,24);
+  const L=q.p.getTotalLength(),k=E.cubicInOut(prog(u,.45,ca-.5));q.p.style.clipPath='none';
+  q.p.setAttribute('stroke-dashoffset',0);q.p.style.opacity=k>0?1:0;
+  // reveal the dashed path progressively with a mask via dasharray trick on a wrapper: draw length k*L
+  q.p.setAttribute('stroke-dasharray',k>=1?'4 18':`4 18`);q.p.style.strokeDasharray='';
+  const pt=q.p.getPointAtLength(L*k);q.dot.setAttribute('cx',pt.x);q.dot.setAttribute('cy',pt.y);q.dot.style.opacity=(k>0&&u<ca+.1)?1:0;
+  q.p.style.webkitMaskImage='';q.p.parentNode.style.clipPath=`inset(0 ${1080-(432+(648-432)*k)}px 0 0)`;
+  popIn(q.ck,u,ca,.45,.2);const ck=prog(u,ca,.5);q.tb.style.boxShadow=ck>0?`0 0 0 ${10*E.expoOut(ck)}px rgba(22,163,74,${.25*(1-ck*.4)}),0 40px 90px -20px rgba(27,20,14,.22)`:'';
+  popIn(q.cp,u,ca+.15,.45,.5)};
+
+// PLUGIN: Plugins page cropped to search + one card, cursor clicks +, card turns Connected
+B.plugin=(sh)=>{const p=sh.plugin||{};const el=$(`<div class="inner">
+   <div class="ph" style="position:absolute;left:90px;top:300px;font:700 76px/1 IDG;letter-spacing:-.04em">Plugins</div>
+   <div class="ps" style="position:absolute;left:90px;top:396px;font:400 34px IDG;color:var(--muted)">Connect your apps to use them with Runable.</div>
+   <div class="sb card" style="left:70px;top:490px;width:940px;height:124px;border-radius:30px;background:var(--raised);box-shadow:none;display:flex;align-items:center;gap:22px;padding:0 36px;font:500 46px IDG"><span style="color:var(--muted);transform:scale(2.4);display:flex;margin:0 18px 0 10px">${RI.search}</span><span class="st"></span></div>
+   <div class="c1 card" style="left:70px;top:666px;width:940px;height:236px;border-radius:36px;display:flex;align-items:center;gap:34px;padding:0 40px">
+     <div style="flex:none;width:136px;height:136px;border-radius:34px;border:1.5px solid var(--hair);display:flex;align-items:center;justify-content:center;background:#fff">${RI.youtube(84)}</div>
+     <div style="flex:1;min-width:0"><div style="font:600 50px/1.1 IDG;letter-spacing:-.02em">${esc(p.name||'YouTube')}</div><div style="font:400 31px/1.3 IDG;color:var(--muted);margin-top:10px">${esc(p.desc||'')}</div></div>
+     <div class="pb" style="flex:none;position:relative;height:92px;border-radius:999px;border:2px solid var(--hair);background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;font:600 30px IDG;color:var(--teal)"><span class="plus" style="position:absolute;transform:scale(2.6);color:var(--ink);display:flex">${RI.plus}</span><span class="cn" style="white-space:nowrap;opacity:0">✓ Connected</span></div>
+   </div>
+   <div class="c2 card" style="left:70px;top:932px;width:940px;height:236px;border-radius:36px;display:flex;align-items:center;gap:34px;padding:0 40px;opacity:.55">
+     <div style="flex:none;width:136px;height:136px;border-radius:34px;border:1.5px solid var(--hair);display:flex;align-items:center;justify-content:center;background:#fff">${RI.youtube(84)}</div>
+     <div style="flex:1"><div style="font:600 50px/1.1 IDG;letter-spacing:-.02em">${esc(p.name2||'YouTube Analytics')}</div><div style="font:400 31px/1.3 IDG;color:var(--muted);margin-top:10px">${esc(p.desc2||'')}</div></div>
+     <div style="flex:none;width:92px;height:92px;border-radius:50%;border:2px solid var(--hair);display:flex;align-items:center;justify-content:center"><span style="transform:scale(2.6);display:flex">${RI.plus}</span></div></div>
+  </div>`);
+  sh._q={ph:el.querySelector('.ph'),ps:el.querySelector('.ps'),sb:el.querySelector('.sb'),st:el.querySelector('.st'),c1:el.querySelector('.c1'),c2:el.querySelector('.c2'),pb:el.querySelector('.pb'),plus:el.querySelector('.plus'),cn:el.querySelector('.cn')};
+  const T=sh.t0, ck=sh.clickAt||1.75;
+  sh.cursor=[{t:T+.95,x:760,y:1560},{t:T+ck-.06,x:906,y:790},{t:T+ck,x:906,y:790,click:1,hold:.7}];
+  cue(T+.2,'typing_start','search');cue(T+.85,'chip_pop','result card');cue(T+ck,'click','connect');cue(T+ck+.12,'success','connected');
+  return el};
+U.plugin=(sh,u)=>{const q=sh._q,ck=sh.clickAt||1.75,name=(sh.plugin||{}).search||'YouTube';
+  rise(q.ph,u,0,.4,30);rise(q.ps,u,.06,.4,30);rise(q.sb,u,.1,.45,40);
+  const s=typeText(name,u,.25,16);q.st.innerHTML=esc(s)+caret.replace('CO',(u<ck&&Math.floor(u*2.4)%2===0)?1:0);
+  rise(q.c1,u,.78,.5,60);const k2=rise(q.c2,u,.88,.5,60);q.c2.style.opacity=.5*clamp(k2*2.2);
+  const m=E.expoInOut(prog(u,ck+.06,.42));q.pb.style.width=(92+(268-92)*m)+'px';
+  q.plus.style.opacity=1-clamp(m*3);q.plus.style.transform=`scale(2.6) rotate(${m*90}deg)`;q.cn.style.opacity=clamp(m*2-.6);
+  q.pb.style.background=m>.3?'var(--cyw)':'#fff';q.pb.style.borderColor=m>.3?'var(--cyb)':'var(--hair)';
+  const press=1-.08*Math.max(0,1-Math.abs(u-ck)/.1);q.pb.style.transform=`scale(${press})`;
+  q.c1.style.borderColor=m>0?`rgba(0,190,215,${.55*m})`:'';};
+
+// CONSENT: the Google consent card cropped to what matters, boxes tick in a wave
+B.consent=(sh)=>{const g=sh.consent||{};const el=$(`<div class="inner">
+  <div class="gc card" style="left:70px;top:300px;width:940px;border-radius:40px;padding:44px 50px 46px;font-family:Roboto,IDG,sans-serif">
+   <div style="display:flex;align-items:center;gap:16px;font:400 28px Roboto;color:#444">${RI.google?RI.google(40):''}Sign in with Google</div>
+   <div style="height:1.5px;background:#e3e3e3;margin:28px -50px 34px"></div>
+   <div style="font:400 46px/1.2 Roboto;color:#1f1f1f">${esc(g.app||'App')} wants access to your Google Account</div>
+   <div style="display:inline-flex;align-items:center;gap:14px;margin-top:24px;border:1.5px solid #dadce0;border-radius:999px;padding:8px 22px 8px 8px"><span style="width:48px;height:48px;border-radius:50%;background:${g.avatarBg||'#1a73e8'};color:#fff;font:500 26px/48px Roboto;text-align:center">${esc(g.initial||'C')}</span><span style="font:400 27px Roboto;color:#444;filter:blur(7px)">${esc(g.email||'name@example.com')}</span></div>
+   <div style="display:flex;align-items:center;margin-top:34px;font:500 30px Roboto;color:#1f1f1f">Select all<span class="bx sa" style="margin-left:auto"></span></div>
+   ${(g.scopes||[]).map(s=>`<div style="display:flex;align-items:center;gap:22px;padding:22px 0;border-top:1.5px solid #eee;font:400 28px/1.3 Roboto;color:#1f1f1f"><span style="flex:none;display:flex">${RI.youtube(40)}</span><span style="flex:1">${esc(s)}</span><span class="bx"></span></div>`).join('')}
+   <div style="display:flex;justify-content:flex-end;margin-top:30px"><span class="cb" style="background:#0b57d0;color:#fff;font:500 32px Roboto;padding:22px 44px;border-radius:999px">Continue</span></div>
+  </div></div>`);
+  el.querySelectorAll('.bx').forEach(b=>{b.style.cssText+=';flex:none;width:44px;height:44px;border-radius:9px;border:3px solid #5f6368;position:relative;display:inline-block';b.innerHTML='<span class="bf" style="position:absolute;inset:-3px;border-radius:9px;background:#0b57d0;display:flex;align-items:center;justify-content:center;opacity:0"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'});
+  sh._q={gc:el.querySelector('.gc'),bf:[...el.querySelectorAll('.bf')],cb:el.querySelector('.cb'),sa:el.querySelector('.sa')};
+  return el};
+U.consent=(sh,u)=>{const q=sh._q,sa=sh.selectAt||.85,co=sh.continueAt||1.9;rise(q.gc,u,0,.55,260);
+  q.bf.forEach((b,i)=>{const k=prog(u,sa+.05+i*.07,.3);b.style.opacity=clamp(k*3);b.style.transform=`scale(${.4+.6*E.backOut(k)})`});
+  const pr=1-.07*Math.max(0,1-Math.abs(u-co)/.1);q.cb.style.display='inline-block';q.cb.style.transform=`scale(${pr})`};
+function consentLayout(sh){ // cursor targets measured from the DOM once laid out
+  const r=(el)=>{const b=el.getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2}};
+  sh._q.gc.style.transform='none';sh._q.gc.parentNode.parentNode.style.transform='none';sh._q.gc.parentNode.style.transform='none';
+  const a=r(sh._q.sa),c=r(sh._q.cb),T=sh.t0,sa=sh.selectAt||.85,co=sh.continueAt||1.9;
+  sh.cursor=[{t:T+.35,x:700,y:1620},{t:T+sa-.05,x:a.x+4,y:a.y+6},{t:T+sa,x:a.x+4,y:a.y+6,click:1},{t:T+co-.06,x:c.x,y:c.y+6},{t:T+co,x:c.x,y:c.y+6,click:1,hold:.35}];
+  cue(T+.05,'whoosh','consent card');cue(T+sa,'click','select all');cue(T+sa+.1,'chip_pop','boxes tick');cue(T+co,'click','continue');
+}
+
+// COMPOSER: Runable composer at phone size, file chip drops, prompt types, send
+B.composer=(sh)=>{const c=sh.composer||{};const el=$(`<div class="inner">
+  <div class="gr" style="position:absolute;left:0;width:1080px;top:${(sh.top||520)-150}px;text-align:center;font:500 64px IDG;letter-spacing:-.03em">${esc(c.greeting||'')}</div>
+  <div class="cc card" style="left:60px;top:${sh.top||520}px;width:960px;border-radius:44px;padding:30px 34px 28px">
+   <div class="fc" style="display:${c.attach?'inline-flex':'none'};align-items:center;gap:20px;background:var(--raised);border:1.5px solid var(--hair);border-radius:24px;padding:14px 26px 14px 14px"><span style="width:72px;height:72px;border-radius:16px;background:#5a1a12;color:#fff;display:flex;align-items:center;justify-content:center">${RI.youtube(40)}</span><span><div style="font:500 28px IDG">${esc((c.attach||{}).name||'')}</div><div style="font:400 23px IDG;color:var(--muted);margin-top:4px">${esc((c.attach||{}).meta||'')}</div></span></div>
+   <div class="tx" style="font:400 44px/1.34 IDG;letter-spacing:-.01em;min-height:120px;margin:26px 6px 22px"></div>
+   <div style="display:flex;align-items:center;gap:16px;color:var(--muted);font:500 28px IDG">
+     <span style="width:68px;height:68px;border-radius:50%;border:1.5px solid var(--hair);display:flex;align-items:center;justify-content:center"><span style="transform:scale(1.9);display:flex">${RI.plus}</span></span>
+     <span style="border:1.5px solid var(--hair);border-radius:999px;padding:16px 24px">Agent</span>
+     <span style="margin-left:auto">${esc(c.model||'')}</span>
+     <span class="sd" style="width:76px;height:76px;border-radius:50%;background:#d8d2cc;display:flex;align-items:center;justify-content:center;color:#fff"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span>
+   </div></div></div>`);
+  sh._q={gr:el.querySelector('.gr'),cc:el.querySelector('.cc'),fc:el.querySelector('.fc'),tx:el.querySelector('.tx'),sd:el.querySelector('.sd')};
+  // typing plan: lines typed one after another, ending sendAt-.45
+  const L=c.lines||[],d=sh.t1-sh.t0,send=sh.sendAt||(d-.35),t0=.75,t1=send-.5,tot=L.reduce((a,l)=>a+l.length,0)+L.length*6;
+  let acc=t0;sh._plan=L.map(l=>{const dur=(l.length+6)/tot*(t1-t0);const p={s:acc,e:acc+dur*.86,text:l};acc+=dur;return p});
+  sh._send=send;cue(sh.t0+.32,'drop','file chip drops');sh._plan.forEach((p,i)=>cue(sh.t0+p.s,'typing_start','prompt line '+(i+1)));cue(sh.t0+send,'click','send');
+  return el};
+U.composer=(sh,u)=>{const q=sh._q;rise(q.gr,u,0,.45,30);rise(q.cc,u,.08,.55,80);
+  const k=prog(u,.3,.5);q.fc.style.opacity=clamp(k*3);q.fc.style.transform=`translateY(${(1-E.spring(k))*-120}px) rotate(${(1-E.spring(k))*-4}deg)`;
+  let html='',done=true;for(const p of sh._plan){if(u<p.s){done=false;break}const n=Math.round(clamp((u-p.s)/(p.e-p.s))*p.text.length);html+=(html?'<br>':'')+esc(p.text.slice(0,n));}
+  q.tx.innerHTML=(html||`<span style="color:#b9aea6">Ask Runable anything…</span>`)+(u<sh._send?caret.replace('CO',Math.floor(u*2.4)%2===0?1:0):'');
+  q.sd.style.background=html?'var(--ink)':'#d8d2cc';const pr=1-.12*Math.max(0,1-Math.abs(u-sh._send)/.1);q.sd.style.transform=`scale(${pr})`;};
+function composerLayout(sh){const b=sh._q.sd.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2,T=sh.t0;
+  sh.cursor=[{t:T+sh._send-.75,x:820,y:1640},{t:T+sh._send-.05,x:x,y:y+4},{t:T+sh._send,x:x,y:y+4,click:1,hold:.4}]}
+
+// STREAM: the reply builds itself, one block at a time
+B.stream=(sh)=>{const r=sh.result||{};const el=$(`<div class="inner">
+  <div class="ub" style="position:absolute;right:60px;top:${sh.top||250}px;max-width:820px;background:var(--raised);border:1.5px solid var(--hair);border-radius:34px 34px 10px 34px;padding:24px 30px;font:400 28px/1.38 IDG;color:#3b322c">${(r.prompt||[]).map(esc).join('<br>')}</div>
+  <div class="rp card" style="left:60px;width:960px;top:${(sh.top||250)+250}px;padding:40px 46px 44px">
+   <div style="display:flex;align-items:center;gap:16px;font:600 32px IDG"><span style="color:var(--ink)">${RI.logo(40)}</span><span class="th"></span></div>
+   <div class="b1" style="margin-top:28px"><div class="lbl">SEO title</div><div class="rt" style="font:600 44px/1.2 IDG;letter-spacing:-.02em;margin-top:14px;min-height:106px"></div><span class="tg pill cyanpill" style="margin-top:14px">${esc(r.titleTag||'')}</span></div>
+   <div class="b2" style="margin-top:34px"><div class="lbl">${esc(r.hooksLabel||'Hooks')}</div>${(r.hooks||[]).map((h,i)=>`<div class="hk" style="position:relative;display:flex;gap:18px;font:500 32px/1.28 IDG;padding:14px 0">${i===r.best?'<div class="hl"></div>':''}<span style="position:relative;flex:none;width:44px;height:44px;border-radius:50%;background:var(--raised);font:600 22px/44px IDG;text-align:center">${i+1}</span><span style="position:relative">${esc(h)}${i===r.best?' <span class="pill inkpill bt" style="font-size:21px;padding:8px 14px;vertical-align:4px;margin-left:6px">Strongest</span>':''}</span></div>`).join('')}</div>
+   <div class="b3" style="margin-top:30px"><div class="lbl">Description</div><div class="ds" style="font:400 30px/1.4 IDG;color:#3b322c;margin-top:12px;min-height:126px"></div></div>
+  </div></div>`);
+  sh._q={ub:el.querySelector('.ub'),rp:el.querySelector('.rp'),th:el.querySelector('.th'),b1:el.querySelector('.b1'),rt:el.querySelector('.rt'),tg:el.querySelector('.tg'),b2:el.querySelector('.b2'),hk:[...el.querySelectorAll('.hk')],hl:el.querySelector('.hl'),bt:el.querySelector('.bt'),b3:el.querySelector('.b3'),ds:el.querySelector('.ds')};
+  const T=sh.t0;cue(T+.05,'whoosh','message sent');cue(T+.75,'stream_start','reply streams');cue(T+1.7,'chip_pop','53/60');cue(T+(sh.hlAt||2.9),'chip_pop','strongest');
+  return el};
+U.stream=(sh,u)=>{const q=sh._q,r=sh.result||{},ha=sh.hlAt||2.9;
+  rise(q.ub,u,0,.45,120);rise(q.rp,u,.2,.5,80);
+  const thinking=u<.75;q.th.innerHTML=thinking?`<span style="background:linear-gradient(90deg,#6B5A50 ${(u*160)%200-60}%,#d8cfc8 ${(u*160)%200-20}%,#6B5A50 ${(u*160)%200+20}%);-webkit-background-clip:text;color:transparent">Thinking</span>`:'Runable';
+  rise(q.b1,u,.75,.35,20);q.rt.textContent=typeText(r.title||'',u,.8,70);popIn(q.tg,u,1.65,.4,.4);
+  rise(q.b2,u,1.6,.35,20);q.hk.forEach((h,i)=>{const k=prog(u,1.7+i*.18,.4);h.style.opacity=clamp(k*2);h.style.clipPath=`inset(0 ${100-100*E.expoOut(k)}% 0 0)`});
+  if(q.hl){const k=E.expoOut(prog(u,ha,.45));q.hl.style.transform=`scaleX(${k})`;q.hl.style.opacity=k?1:0}
+  if(q.bt)popIn(q.bt,u,ha+.2,.4,.3);
+  rise(q.b3,u,ha+.25,.35,20);q.ds.textContent=typeText(r.desc||'',u,ha+.35,95);
+  // gentle scroll so the newest block stays in the frame
+  const sc=E.cubicInOut(prog(u,ha-.2,1.1))*(sh.scroll||0);q.ub.parentNode.style.translate=`0 ${-sc}px`;};
+
+// CTA
+B.cta=(sh)=>{const c=sh.cta||{};const el=$(`<div class="inner">
+  <div class="lg" style="position:absolute;left:0;width:1080px;top:470px;display:flex;justify-content:center;color:var(--ink)">${RI.logo(150)}</div>
+  <div class="c1" style="position:absolute;left:0;width:1080px;top:700px;text-align:center;font:700 140px/1 IDG;letter-spacing:-.05em">Comment</div>
+  <div style="position:absolute;left:0;width:1080px;top:880px;text-align:center"><span class="c2" style="display:inline-block;background:var(--cy);border-radius:36px;padding:22px 46px 30px;font:700 150px/1 IDG;letter-spacing:-.04em;box-shadow:0 30px 70px -20px rgba(0,160,190,.55)">${esc(c.word||'')}</span></div>
+  <div class="c3" style="position:absolute;left:140px;width:800px;top:1140px;text-align:center;font:500 48px/1.25 IDG;color:var(--muted)">${esc(c.sub||'')}</div></div>`);
+  sh._q={lg:el.querySelector('.lg'),c1:el.querySelector('.c1'),c2:el.querySelector('.c2'),c3:el.querySelector('.c3')};cue(sh.t0+.35,'cta','comment word slams');return el};
+U.cta=(sh,u)=>{const q=sh._q;popIn(q.lg,u,0,.5,.3);rise(q.c1,u,.12,.45,60);const k=prog(u,.32,.55);q.c2.style.opacity=clamp(k*4);q.c2.style.transform=`scale(${1.6-.6*E.backOut(k)}) rotate(${-2.5*E.expoOut(k)}deg)`;rise(q.c3,u,.6,.45,30)};
+
+// ===== MAKE shots: what Runable makes, shown as it is being made =====
+// SITE: browser window, page assembles block by block from skeletons, phone view slides in, Publish -> Live
+const shimmer=(u)=>`linear-gradient(100deg,#EFEAE5 ${(u*90)%160-40}%,#F8F5F2 ${(u*90)%160-20}%,#EFEAE5 ${(u*90)%160}%)`;
+function blk(inner,style=''){return `<div class="blk" style="position:relative;${style}"><div class="sk" style="position:absolute;inset:0;border-radius:14px"></div><div class="bc">${inner}</div></div>`}
+B.site=(sh)=>{const s=sh.site||{};const F=s.features||[];const el=$(`<div class="inner">
+  <div class="tb" style="position:absolute;left:60px;width:960px;top:214px;display:flex;align-items:center;gap:16px">
+    <span class="lbl">Preview</span><span class="pill" style="border:1.5px solid var(--hair);background:var(--paper);font-size:24px;padding:10px 18px">Desktop</span>
+    <span class="pb pill inkpill" style="margin-left:auto;font-size:28px;padding:16px 28px">Publish</span></div>
+  <div class="bw card" style="left:60px;top:300px;width:960px;height:1020px;border-radius:34px;overflow:hidden">
+    <div style="height:76px;background:var(--raised);border-bottom:1.5px solid var(--hair);display:flex;align-items:center;gap:12px;padding:0 26px">
+      <i style="width:18px;height:18px;border-radius:50%;background:#E9655A"></i><i style="width:18px;height:18px;border-radius:50%;background:#F2BE4F"></i><i style="width:18px;height:18px;border-radius:50%;background:#62C454"></i>
+      <span class="url" style="margin-left:60px;flex:1;height:46px;border-radius:12px;background:var(--paper);border:1.5px solid var(--hair);display:flex;align-items:center;justify-content:center;gap:10px;font:500 24px IDG;color:var(--muted)"></span>
+      <span class="lv pill" style="background:#DCFCE7;color:#15803D;font-size:22px;padding:8px 14px;margin-left:12px">● Live</span></div>
+    <div class="pg" style="padding:30px 44px">
+      ${blk(`<div style="display:flex;align-items:center;gap:14px;font:700 30px IDG"><span style="width:44px;height:44px;border-radius:12px;background:${s.color||'#1B140E'};color:#fff;font:700 24px/44px IDG;text-align:center">${esc((s.brand||'B')[0])}</span>${esc(s.brand||'')}<span style="margin-left:auto;display:flex;gap:30px;font:500 24px IDG;color:var(--muted)">${(s.nav||[]).map(esc).join('<span></span>')}</span></div>`,'height:56px')}
+      ${blk(`<span class="pill" style="background:${s.tint||'#FFF1D6'};color:${s.color||'#1B140E'};font-size:22px;padding:10px 18px">${esc(s.eyebrow||'')}</span>`,'margin-top:56px;width:max-content')}
+      ${blk(`<div style="font:700 78px/1.02 IDG;letter-spacing:-.045em">${esc(s.headline||'')}</div>`,'margin-top:22px')}
+      ${blk(`<div style="font:400 30px/1.4 IDG;color:var(--muted);max-width:760px">${esc(s.sub||'')}</div>`,'margin-top:24px')}
+      ${blk(`<div style="display:flex;gap:14px"><span style="flex:1;height:84px;border-radius:18px;border:1.5px solid var(--hair);background:#fff;display:flex;align-items:center;padding:0 26px;font:400 28px IDG;color:#a99d95">${esc(s.field||'you@email.com')}</span><span style="height:84px;border-radius:18px;background:${s.color||'#1B140E'};color:#fff;display:flex;align-items:center;padding:0 34px;font:600 28px IDG">${esc(s.button||'Subscribe')}</span></div>`,'margin-top:36px')}
+      ${blk(`<div style="display:flex;gap:18px">${F.map((f,i)=>`<div style="flex:1;border:1.5px solid var(--hair);border-radius:22px;padding:24px;background:#fff"><div style="width:52px;height:52px;border-radius:14px;background:${['#FFF1D6','#DDF7FB','#F3E8FF'][i%3]};display:flex;align-items:center;justify-content:center;font:700 26px IDG;color:${s.color||'#1B140E'}">${i+1}</div><div style="font:600 27px/1.2 IDG;margin-top:18px">${esc(f[0])}</div><div style="font:400 22px/1.35 IDG;color:var(--muted);margin-top:8px">${esc(f[1])}</div></div>`).join('')}</div>`,'margin-top:56px')}
+    </div></div>
+  <div class="ph" style="position:absolute;left:676px;top:860px;width:340px;height:640px;border-radius:58px;background:var(--ink);padding:12px;box-shadow:0 40px 80px -20px rgba(27,20,14,.45)">
+    <div style="width:100%;height:100%;border-radius:47px;background:#fff;overflow:hidden;padding:56px 24px 0">
+      <div style="display:flex;align-items:center;gap:10px;font:700 19px IDG"><span style="width:30px;height:30px;border-radius:8px;background:${s.color||'#1B140E'};color:#fff;font:700 16px/30px IDG;text-align:center">${esc((s.brand||'B')[0])}</span>${esc(s.brand||'')}</div>
+      <span class="pill" style="margin-top:34px;background:${s.tint||'#FFF1D6'};color:${s.color||'#1B140E'};font-size:14px;padding:7px 12px">${esc(s.eyebrow||'')}</span>
+      <div style="font:700 40px/1.04 IDG;letter-spacing:-.04em;margin-top:14px">${esc(s.headline||'')}</div>
+      <div style="font:400 17px/1.4 IDG;color:var(--muted);margin-top:14px">${esc(s.sub||'')}</div>
+      <div style="height:54px;border-radius:14px;border:1.5px solid var(--hair);margin-top:22px;display:flex;align-items:center;padding:0 16px;font:400 17px IDG;color:#a99d95">${esc(s.field||'you@email.com')}</div>
+      <div style="height:54px;border-radius:14px;background:${s.color||'#1B140E'};margin-top:10px;color:#fff;font:600 18px/54px IDG;text-align:center">${esc(s.button||'Subscribe')}</div>
+    </div></div>
+  </div>`);
+  const q=sh._q={tb:el.querySelector('.tb'),bw:el.querySelector('.bw'),url:el.querySelector('.url'),lv:el.querySelector('.lv'),pb:el.querySelector('.pb'),ph:el.querySelector('.ph'),bl:[...el.querySelectorAll('.blk')].map(b=>({b,sk:b.querySelector('.sk'),c:b.querySelector('.bc')}))};
+  const T=sh.t0,pa=sh.phoneAt||3.1,la=sh.liveAt||4.3;
+  sh._bt=q.bl.map((x,i)=>.55+i*.3);
+  cue(T+.1,'chip_pop','browser window');sh._bt.forEach((b,i)=>cue(T+b,'tick','block '+(i+1)+' fills'));cue(T+pa,'drop','phone view');cue(T+la,'click','publish');cue(T+la+.12,'success','live');
+  return el};
+U.site=(sh,u)=>{const q=sh._q,s=sh.site||{},pa=sh.phoneAt||3.1,la=sh.liveAt||4.3;rise(q.tb,u,0,.4,30);rise(q.bw,u,.05,.55,120);
+  q.bl.forEach((x,i)=>{const k=prog(u,sh._bt[i],.38);x.sk.style.background=shimmer(u);x.sk.style.opacity=1-k;x.c.style.opacity=clamp(k*1.6);x.c.style.transform=`translateY(${(1-E.expoOut(k))*18}px)`});
+  const live=u>=la+.1;q.url.innerHTML=live?`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="2.6"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span style="color:var(--ink)">${esc(s.url||'')}</span>`:`<span>${u<sh._bt[sh._bt.length-1]+.3?'Building…':'Preview'}</span>`;
+  popIn(q.lv,u,la+.15,.4,.3);
+  const k=prog(u,pa,.6),e=E.spring(k);q.ph.style.opacity=clamp(k*3);q.ph.style.transform=`translate(${(1-e)*260}px,${(1-e)*60}px) rotate(${(1-e)*8+(-3)}deg)`;
+  const pr=1-.1*Math.max(0,1-Math.abs(u-la)/.1);q.pb.style.transform=`scale(${pr})`;q.pb.style.background=live?'#15803D':'var(--ink)';q.pb.textContent=live?'✓ Published':'Publish';};
+function siteLayout(sh){const b=sh._q.pb.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2,T=sh.t0,la=sh.liveAt||4.3;
+  sh.cursor=[{t:T+la-.8,x:820,y:1600},{t:T+la-.05,x,y:y+4},{t:T+la,x,y:y+4,click:1,hold:.5}]}
+
+// THUMB: a 16:9 thumbnail assembles in layers, three versions, the pick, then how it reads in the feed
+B.thumb=(sh)=>{const th=sh.thumb||{},V=th.variants||[{},{},{}];const el=$(`<div class="inner">
+  <div class="hdr" style="position:absolute;left:60px;width:960px;top:236px;display:flex;align-items:center;gap:14px"><span style="color:var(--ink)">${RI.logo(38)}</span><span style="font:600 30px IDG">Thumbnail</span><span class="lbl" style="margin-left:auto">1280 × 720</span></div>
+  <div class="cv" style="position:absolute;left:60px;top:300px;width:960px;height:540px;border-radius:26px;box-shadow:0 40px 90px -20px rgba(27,20,14,.3)">${THUMB(th,V[th.pick||0])}</div>
+  <div class="meta" style="position:absolute;left:60px;width:960px;top:868px;display:flex;gap:22px">
+    <span style="flex:none;width:70px;height:70px;border-radius:50%;background:${th.avatarBg||'#7C3AED'};color:#fff;font:500 32px/70px Roboto,IDG;text-align:center">${esc(th.initial||'C')}</span>
+    <div><div style="font:500 36px/1.25 Roboto,IDG;color:#0f0f0f">${esc(th.title||'')}</div><div style="font:400 26px Roboto,IDG;color:#606060;margin-top:8px">${esc(th.channel||'')} · Just now</div></div></div>
+  <div class="vr" style="position:absolute;left:60px;width:960px;top:1080px;display:flex;gap:30px">${V.map((v,i)=>`<div class="vi" style="position:relative;flex:none;width:300px;height:169px"><div style="position:absolute;left:0;top:0;width:960px;height:540px;transform:scale(.3125);transform-origin:0 0" class="vmini">${THUMB(th,Object.assign({radius:40},v))}</div>${i===(th.pick||0)?'<div class="ring" style="position:absolute;inset:-9px;border-radius:16px;border:6px solid var(--cy)"></div><span class="pk pill inkpill" style="position:absolute;right:-12px;top:-22px;font-size:22px;padding:9px 16px">Pick</span>':''}<div style="position:absolute;left:0;top:184px;width:300px;text-align:center" class="lbl">Version ${'ABC'[i]}</div></div>`).join('')}</div>
+  </div>`);
+  el.querySelectorAll('.vmini').forEach(m=>THUMB_ANIM(m,99));
+  sh._q={hdr:el.querySelector('.hdr'),cv:el.querySelector('.cv'),meta:el.querySelector('.meta'),vi:[...el.querySelectorAll('.vi')],ring:el.querySelector('.ring'),pk:el.querySelector('.pk')};
+  const T=sh.t0,va=sh.variantsAt||2.4,pk=sh.pickAt||3.2,fa=sh.feedAt||3.9;
+  cue(T+.12,'chip_pop','background');cue(T+.45,'hook_slam','headline word');cue(T+.7,'drop','cut-out lands');cue(T+1.0,'tick','line draws');cue(T+1.25,'chip_pop','label 1');cue(T+1.45,'chip_pop','label 2');
+  [0,1,2].forEach(i=>cue(T+va+i*.12,'chip_pop','version '+'ABC'[i]));cue(T+pk,'success','pick');cue(T+fa,'chip_pop','feed preview');
+  return el};
+U.thumb=(sh,u)=>{const q=sh._q,va=sh.variantsAt||2.4,pk=sh.pickAt||3.2,fa=sh.feedAt||3.9;rise(q.hdr,u,0,.4,30);
+  const kb=E.expoOut(prog(u,0,.35));q.cv.style.opacity=clamp(kb*3);q.cv.style.transform=`scale(${.94+.06*kb})`;
+  THUMB_ANIM(q.cv,u);
+  q.vi.forEach((v,i)=>popIn(v,u,va+i*.12,.45,.5));
+  if(q.ring){const k=prog(u,pk,.35);q.ring.style.opacity=clamp(k*3);q.ring.style.transform=`scale(${1.15-.15*E.expoOut(k)})`;popIn(q.pk,u,pk+.12,.4,.3)}
+  rise(q.meta,u,fa,.45,40);};
+
+// POST: slides fan out, fly into an Instagram post, carousel swipes, caption types, heart pops
+const PH={l:190,t:250,w:700,h:1060,bz:14,hd:104};
+B.post=(sh)=>{const p=sh.post||{},S2=p.slides||[];const slot=PH.w-2*PH.bz;
+  const slide=(s,i)=>`<div style="position:absolute;inset:0;background:${s.bg||['#1B140E','#FEFAF6','#FEFAF6'][i%3]};color:${s.ink||(i%3?'#1B140E':'#FEFAF6')};padding:64px 56px;display:flex;flex-direction:column">
+    <div style="display:flex;align-items:center;gap:12px;font:600 22px IDG;opacity:.75">${esc(p.handle||'')}</div>
+    <div style="margin-top:auto;font:700 ${s.size||74}px/1 IDG;letter-spacing:-.045em">${esc(s.title||'').replace(/\*(.+?)\*/g,'<span style="background:#00E7FF;color:#1B140E;border-radius:10px;padding:0 10px">$1</span>')}</div>
+    <div style="margin-top:26px;font:500 28px/1.35 IDG;opacity:.8">${esc(s.body||'')}</div>
+    <div style="margin-top:44px;font:600 22px IDG;opacity:.6">${i<S2.length-1?'Swipe →':'Save this'}</div></div>`;
+  const el=$(`<div class="inner">
+  <div class="phn" style="position:absolute;left:${PH.l}px;top:${PH.t}px;width:${PH.w}px;height:${PH.h}px;border-radius:72px;background:var(--ink);padding:${PH.bz}px;box-shadow:0 50px 100px -24px rgba(27,20,14,.45)">
+   <div style="width:100%;height:100%;border-radius:58px;background:#fff;overflow:hidden;position:relative">
+    <div style="height:${PH.hd}px;display:flex;align-items:center;gap:16px;padding:22px 26px 0">
+      <span style="width:60px;height:60px;border-radius:50%;padding:3px;background:linear-gradient(45deg,#FEDA75,#FA7E1E,#D62976,#962FBF)"><span style="display:block;width:100%;height:100%;border-radius:50%;border:3px solid #fff;background:${p.avatarBg||'#1B140E'};color:#fff;font:600 24px/48px IDG;text-align:center">${esc(p.initial||'Y')}</span></span>
+      <span style="font:600 26px Roboto,IDG;color:#000">${esc(p.handle||'')}</span><span style="margin-left:auto;font:700 30px IDG;color:#000;letter-spacing:2px">···</span></div>
+    <div class="slot" style="position:relative;width:${slot}px;height:${slot}px;overflow:hidden"><div class="strip" style="position:absolute;left:0;top:0;height:100%;width:${slot*S2.length}px">${S2.map((s,i)=>`<div style="position:absolute;left:${i*slot}px;top:0;width:${slot}px;height:${slot}px">${slide(s,i)}</div>`).join('')}</div>
+      <span class="cnt pill" style="position:absolute;right:20px;top:20px;background:rgba(0,0,0,.6);color:#fff;font:500 22px Roboto,IDG;padding:8px 14px">1/${S2.length}</span></div>
+    <div style="display:flex;align-items:center;gap:26px;padding:22px 26px 0">
+      <svg class="hrt" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.7 3.9 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.7 1.1-1.6 2.7-2.7 4.7-2.7 3.4 0 5.7 3.2 4.5 6.7-1.7 4.7-9.2 9.3-9.2 9.3z"/></svg>
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3.5 20l1.2-4.2A8.5 8.5 0 1 1 20.5 11.5z"/></svg>
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linejoin="round"><path d="M21.5 3.5L10 14M21.5 3.5l-7 17-4.5-6.5L3.5 9.5z"/></svg>
+      <span class="dts" style="margin:0 auto 0 34px;display:flex;gap:9px">${S2.map(()=>'<i style="width:12px;height:12px;border-radius:50%;background:#c7c7c7"></i>').join('')}</span>
+      <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linejoin="round"><path d="M5.5 3.5h13v17l-6.5-5-6.5 5z"/></svg></div>
+    <div class="cap" style="padding:18px 28px 0;font:400 27px/1.4 Roboto,IDG;color:#000"></div>
+   </div></div>
+  ${S2.map((s,i)=>`<div class="fan" style="position:absolute;left:0;top:0;width:${slot}px;height:${slot}px;border-radius:30px;overflow:hidden;box-shadow:0 30px 70px -20px rgba(27,20,14,.4);transform-origin:50% 50%">${slide(s,i)}</div>`).join('')}
+  <div style="position:absolute;left:0;width:1080px;top:1440px;text-align:center;display:none"></div>
+  </div>`);
+  sh._q={phn:el.querySelector('.phn'),strip:el.querySelector('.strip'),cnt:el.querySelector('.cnt'),dts:[...el.querySelectorAll('.dts i')],cap:el.querySelector('.cap'),hrt:el.querySelector('.hrt'),fan:[...el.querySelectorAll('.fan')]};
+  sh._slot=slot;const T=sh.t0,sw=sh.swipeAt||[2.3,3.0],lk=sh.likeAt||4.0;
+  [0,1,2].slice(0,S2.length).forEach(i=>cue(T+.1+i*.14,'chip_pop','slide '+(i+1)));cue(T+1.05,'drop','slides into the post');cue(T+1.6,'typing_start','caption');
+  sw.forEach((s,i)=>cue(T+s,'tick','swipe to slide '+(i+2)));cue(T+lk,'success','like');
+  return el};
+U.post=(sh,u)=>{const q=sh._q,p=sh.post||{},slot=sh._slot,sw=sh.swipeAt||[2.3,3.0],lk=sh.likeAt||4.0,n=q.fan.length;
+  const kp=prog(u,.95,.55);q.phn.style.opacity=clamp(kp*2.5);q.phn.style.transform=`translateY(${(1-E.expoOut(kp))*160}px)`;
+  const scx=PH.l+PH.bz+slot/2, scy=PH.t+PH.bz+PH.hd+slot/2, fs=.62;
+  const pos=[[300,820,-9],[540,760,0],[780,820,9]];
+  q.fan.forEach((f,i)=>{const j=n-1-i; // slide 1 on top
+    const ki=prog(u,.1+i*.14,.45),km=E.expoInOut(prog(u,1.0+j*.05,.5));
+    const [fx,fy,fr]=pos[i]||pos[1];const x=lerp(fx,scx,km),y=lerp(fy,scy,km),sc=lerp(fs*(.7+.3*E.backOut(ki)),1,km),r=lerp(fr,0,km);
+    f.style.zIndex=10+(i===0?5:j);f.style.transform=`translate(${x-slot/2}px,${y-slot/2}px) rotate(${r}deg) scale(${sc})`;
+    f.style.borderRadius=lerp(30,0,km)+'px';f.style.opacity=u<.1+i*.14?0:(km>=1?0:1)*clamp(ki*3);});
+  let idx=0,off=0;sw.forEach((s,i)=>{const k=E.expoInOut(prog(u,s,.45));off+=k;if(u>=s+.2)idx=i+1});
+  q.strip.style.transform=`translateX(${-off*slot}px)`;q.cnt.textContent=`${idx+1}/${n}`;q.dts.forEach((d,i)=>d.style.background=i===idx?'#0095F6':'#c7c7c7');
+  const ct=typeText(p.caption||'',u,1.6,60);q.cap.innerHTML=`<b style="font-weight:600">${esc(p.handle||'')}</b> ${esc(ct).replace(/(#\w+)/g,'<span style="color:#00376B">$1</span>')}`;
+  const kl=prog(u,lk,.4);const path=q.hrt.querySelector('path');if(u>=lk){path.setAttribute('fill','#FF3040');path.setAttribute('stroke','#FF3040')}else{path.setAttribute('fill','none');path.setAttribute('stroke','#000')}
+  q.hrt.style.transform=`scale(${u>=lk?1+.35*Math.sin(Math.PI*clamp(kl)):1})`;};
+
+// ---------- transitions ----------
+const TIN=.42, TOUT=.26;
+function inT(kind,q){const e=E.expoOut(q);switch(kind){
+  case 'whip':return {tx:W*(1-E.expoOut(q)),o:1,s:1};
+  case 'whipup':return {ty:Hh*.7*(1-e),o:1,s:1};
+  case 'zoom':return {s:1.35-.35*e,o:clamp(q*2.5)};
+  case 'pop':return {s:.82+.18*E.backOut(q),o:clamp(q*3)};
+  case 'cut':return {o:1,s:1};
+  default:return {ty:120*(1-e),s:.96+.04*e,o:clamp(q*2.2)};}}
+function outT(kind,p){const e=E.cubicIn(p);switch(kind){
+  case 'whip':return {tx:-W*e,o:1,s:1};
+  case 'whipup':return {ty:-Hh*.7*e,o:1,s:1};
+  case 'zoom':return {s:1+.5*e,o:1-p};
+  case 'cut':return {o:p<1?1:0,s:1};
+  default:return {s:1-.05*e,o:1-p,ty:-40*e};}}
+// a shot's exit matches the next shot's entry
+shots.forEach((s,i)=>{s.in=s.in||'rise';s.out=(shots[i+1]||{}).in||'fade'});
+
+// ---------- captions ----------
+const capEl=$('<div id="cap"></div>');stage.appendChild(capEl);
+const chunks=[];
+(S.captions||[]).forEach(c=>{const ws=c.text.split(' '),keys=new Set((c.keys||[]).map(k=>k.toLowerCase()));
+  const tot=ws.reduce((a,w)=>a+w.length+2,0);let acc=c.t0;const wt=ws.map(w=>{const s=acc;acc+=(w.length+2)/tot*(c.t1-c.t0);return {w,s,k:keys.has(w.toLowerCase().replace(/[^a-z0-9$]/g,''))}});
+  let cur=[];const max=c.max||2;wt.forEach(x=>{cur.push(x);const chars=cur.map(y=>y.w).join(' ').length;if(cur.length>=max||chars>=12||/[.,:!?]$/.test(x.w)){chunks.push(cur);cur=[]}});if(cur.length)chunks.push(cur);
+  chunks[chunks.length-1].end=c.t1;});
+chunks.forEach((c,i)=>{c.s=c[0].s;c.e=c.end||(chunks[i+1]?chunks[i+1][0].s:c.s+1)});
+function drawCaps(t){const c=chunks.find(c=>t>=c.s&&t<c.e);const sh=shots.find(s=>t>=s.t0&&t<s.t1);if(!c||(sh&&sh.captions===false)){capEl.innerHTML='';return}
+  capEl.style.top=((sh&&sh.capTop)||1450)+'px';
+  capEl.innerHTML=c.map(x=>`<span class="cw${x.k?' k':''}">${esc(x.w.replace(/[,.:]$/,''))}</span>`).join('');
+  [...capEl.children].forEach((el,i)=>{const k=prog(t,c[i].s,.16);el.style.opacity=t>=c[i].s?1:0;el.style.transform=`scale(${.78+.22*E.backOut(k)})`;if(c[i].k)el.style.setProperty('--sx',E.expoOut(prog(t,c[i].s+.04,.25)))});}
+
+// ---------- timer pill ----------
+let timerEl=null;if(S.timer){timerEl=$(`<div id="timer"><svg width="62" height="62" viewBox="0 0 62 62"><circle cx="31" cy="33" r="24" fill="none" stroke="rgba(254,250,246,.22)" stroke-width="6"/><circle class="tr" cx="31" cy="33" r="24" fill="none" stroke="#00E7FF" stroke-width="6" stroke-linecap="round" transform="rotate(-90 31 33)" stroke-dasharray="150.8" stroke-dashoffset="150.8"/><rect x="26" y="1" width="10" height="6" rx="2" fill="#FEFAF6"/></svg><span class="tv">0:00</span></div>`);stage.appendChild(timerEl);}
+function drawTimer(t){if(!timerEl)return;const m=S.timer,k=prog(t,m.t0,.4),x=1-prog(t,m.t1-.25,.25);const vis=t>=m.t0&&t<=m.t1;timerEl.style.opacity=vis?Math.min(clamp(k*3),x):0;
+  timerEl.style.transform=`translateX(-50%) scale(${(.6+.4*E.backOut(k))*(.9+.1*x)})`;const f=prog(t,m.t0+.3,m.t1-m.t0-.6),sec=Math.round(lerp(m.from||0,m.to||30,f));
+  timerEl.querySelector('.tv').textContent=`0:${String(sec).padStart(2,'0')}`;timerEl.querySelector('.tr').setAttribute('stroke-dashoffset',150.8*(1-f));}
+
+// ---------- build ----------
+shots.forEach(s=>{const wrap=document.createElement('div');wrap.className='shot';wrap.appendChild(B[s.kind](s));stage.insertBefore(wrap,capEl);s._el=wrap;wrap.style.opacity=0});
+// layout-dependent cursor targets
+requestAnimationFrame(()=>{});
+shots.forEach(s=>{if(s.kind==='consent'){s._el.style.opacity=1;consentLayout(s);s._el.style.opacity=0}if(s.kind==='site'){s._el.style.opacity=1;U.site(s,9);s._el.style.transform='none';s._el.firstChild.style.transform='none';s._q.tb.style.transform='none';siteLayout(s);s._el.style.opacity=0}if(s.kind==='composer'){U.composer(s,s._send);s._el.style.transform='none';s._el.firstChild.style.transform='none';s._q.cc.style.transform='none';composerLayout(s)}});
+shots.forEach((s,i)=>{if(i>0&&['whip','whipup','zoom'].includes(s.in))cue(s.t0,'whoosh',s.in+' transition')});
+const allCursor=shots.flatMap(s=>s.cursor?[s.cursor]:[]);
+allCursor.forEach(p=>p.forEach(k=>{if(k.click&&!cues.some(c=>c.type==='click'&&Math.abs(c.t-k.t)<.05))cue(k.t,'click')}));
+
+let motion=0;
+window.__duration=DUR;
+window.__getCues=()=>cues.slice().sort((a,b)=>a.t-b.t);
+window.__motion=(t)=>{let m=0;shots.forEach((s,i)=>{if(i>0&&['whip','whipup','zoom'].includes(s.in)&&t>=s.t0-.02&&t<s.t0+TIN*.8)m=1;});
+  for(const p of allCursor){if(t>p[0].t&&t<p[p.length-1].t)m=Math.max(m,.5)}return m};
+window.__seek=(t)=>{drawBg(t);
+  shots.forEach((s,i)=>{const el=s._el,vis=t>=s.t0&&t<s.t1+TOUT*(s.out==='fade'?1:0)+(['whip','whipup','zoom','cut'].includes(s.out)?0:0);
+    if(!(t>=s.t0-.001&&t<(i<shots.length-1?s.t1+(s.out==='fade'||s.out==='rise'||s.out==='pop'?.18:0):s.t1+1))){el.style.opacity=0;el.style.visibility='hidden';return}
+    el.style.visibility='visible';
+    const u=t-s.t0;U[s.kind](s,u);
+    let a=i===0?{o:1,s:1}:inT(s.in,prog(t,s.t0,TIN));
+    let b={o:1,s:1};if(i<shots.length-1){const ow=['whip','whipup','zoom'].includes(s.out)?TIN*.7:TOUT;const st=['whip','whipup','zoom'].includes(s.out)?s.t1:s.t1-TOUT*.3;b=outT(s.out,prog(t,st,ow));}
+    const tx=(a.tx||0)+(b.tx||0),ty=(a.ty||0)+(b.ty||0),sc=(a.s??1)*(b.s??1),o=Math.min(a.o??1,b.o??1);
+    const kb=1+.03*prog(t,s.t0,s.t1-s.t0); // slow push-in
+    el.style.opacity=o;el.style.transform=`translate(${tx}px,${ty}px) scale(${sc*kb})`;el.style.zIndex=10+i;});
+  drawCaps(t);drawTimer(t);
+  let pos=null,clickK=null;for(const p of allCursor){const q=cursorAt(p,t);if(q){pos=q;for(const k of p)if(k.click&&t>=k.t-.1&&t<k.t+.55)clickK=k;break}}
+  if(pos){const p0=allCursor.find(p=>cursorAt(p,t)),f=Math.min(prog(t,p0[0].t-.25,.25),1-prog(t,p0[p0.length-1].t+(p0[p0.length-1].hold||.4)-.2,.2));
+    const pr=clickK?1-.18*Math.max(0,1-Math.abs(t-clickK.t)/.09):1;cur.style.opacity=f;cur.style.transform=`translate(${pos.x-8}px,${pos.y-6}px) scale(${pr})`}else cur.style.opacity=0;
+  if(clickK&&t>=clickK.t){const r=prog(t,clickK.t,.5);rip.style.opacity=1-r;rip.style.transform=`translate(${clickK.x-60}px,${clickK.y-60}px) scale(${.3+.9*E.expoOut(r)})`}else rip.style.opacity=0;
+};
+window.__ready=true;
+});
+</script></body></html>

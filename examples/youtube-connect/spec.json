@@ -1,0 +1,219 @@
+{
+ "name": "youtube-connect-reel",
+ "wps": 2.9,
+ "out_len": 4.0,
+ "beats": [
+  {
+   "id": "hook",
+   "do": "proof",
+   "line": "YouTube just got killed, so you can now connect runnable to YouTube and it runs your channel for you.",
+   "hook": "Connect Runable\nto YouTube"
+  },
+  {
+   "id": "setup",
+   "do": "home",
+   "line": "It takes about 30 seconds to set up, so let me show you.",
+   "chip": "30-second setup"
+  },
+  {
+   "id": "s1",
+   "do": "open_plugins",
+   "line": "First, open runnable and go to plugins.",
+   "n": "1",
+   "chip": "Open Runable → Plugins"
+  },
+  {
+   "id": "s2",
+   "do": "search_connect",
+   "line": "Search YouTube and click connect.",
+   "n": "2",
+   "chip": "Search YouTube → Connect"
+  },
+  {
+   "id": "s3",
+   "do": "oauth",
+   "line": "Sign in with the channel you want to run and approve it.",
+   "n": "3",
+   "chip": "Sign in → Approve"
+  },
+  {
+   "id": "s4",
+   "do": "connected_back",
+   "line": "Once it says connected, go back to the chat.",
+   "n": "4",
+   "chip": "Connected ✓ → back to chat"
+  },
+  {
+   "id": "fun",
+   "do": "attach",
+   "line": "Now the fun part.",
+   "chip": "Now the fun part"
+  },
+  {
+   "id": "p1",
+   "do": "type",
+   "line": "Type: write an SEO title for this video, under 60 characters, with the main keyword first.",
+   "prompt": "Write an SEO title for this video, under 60 characters, with the main keyword first."
+  },
+  {
+   "id": "p2",
+   "do": "type",
+   "line": "Then: give me three hooks for the first 3 seconds.",
+   "prompt": "Give me three hooks for the first 3 seconds."
+  },
+  {
+   "id": "p3",
+   "do": "type",
+   "line": "Pick the strongest one and write the description.",
+   "prompt": "Pick the strongest one and write the description."
+  },
+  {
+   "id": "send",
+   "do": "send",
+   "line": "Hit send and watch it do it.",
+   "chip": "Hit send"
+  },
+  {
+   "id": "output",
+   "do": "output",
+   "line": null,
+   "chip": "The output"
+  },
+  {
+   "id": "cta",
+   "do": "cta",
+   "line": "Just comment YOUTUBE and I'll share the full step-by-step guide with you."
+  }
+ ],
+ "plugin": {
+  "name": "YouTube",
+  "search": "YouTube",
+  "target": "yt",
+  "oauthApp": "Social Media Connector",
+  "scopeIcon": "youtube",
+  "toast": "YouTube connected",
+  "scopes": [
+   "Manage your YouTube account",
+   "See, edit and permanently delete your YouTube videos, ratings, comments and captions",
+   "Manage your YouTube videos",
+   "View your YouTube account",
+   "View YouTube Analytics reports for your YouTube content"
+  ]
+ },
+ "account": {
+  "name": "Chetna Sharma",
+  "initial": "C",
+  "bg": "#1a73e8",
+  "email": "name@channel.com"
+ },
+ "attach": {
+  "name": "connect-youtube-final.mp4",
+  "meta": "Video · 48 MB"
+ },
+ "chat": {
+  "title": "SEO title, hooks and description",
+  "reply": [
+   {
+    "type": "h",
+    "text": "SEO title"
+   },
+   {
+    "type": "p",
+    "id": "title",
+    "text": "Connect YouTube to Runable in 30 Seconds (Full Setup)",
+    "tag": "53/60"
+   },
+   {
+    "type": "h",
+    "text": "Hooks for the first 3 seconds"
+   },
+   {
+    "type": "li",
+    "n": "1.",
+    "text": "Your next YouTube description, written in one chat."
+   },
+   {
+    "type": "li",
+    "n": "2.",
+    "id": "hook2",
+    "text": "Stop writing YouTube descriptions by hand.",
+    "tag": "Strongest"
+   },
+   {
+    "type": "li",
+    "n": "3.",
+    "text": "I connected YouTube to Runable in 30 seconds. Here's how."
+   },
+   {
+    "type": "p",
+    "text": "Going with **#2**: it names the chore in the first four words."
+   },
+   {
+    "type": "h",
+    "text": "Description"
+   },
+   {
+    "type": "p",
+    "id": "desc",
+    "text": "Stop writing YouTube descriptions by hand. In this video I connect YouTube to Runable in about 30 seconds: open Plugins, search YouTube, sign in with your channel and approve. Then one chat writes the SEO title, three hooks and this description."
+   },
+   {
+    "type": "p",
+    "text": "Comment YOUTUBE and I'll send you the full step-by-step guide."
+   }
+  ]
+ },
+ "highlight": [
+  "title",
+  "hook2"
+ ],
+ "cta": {
+  "word": "YOUTUBE",
+  "sub": "and I'll send you the full step-by-step guide",
+  "hold": 2.0
+ },
+ "user": {
+  "name": "Chetna Sharma",
+  "initial": "C",
+  "avatarBg": "#3b5bdb"
+ },
+ "greeting": "Good evening, Chetna",
+ "history": [
+  {
+   "title": "Weekly Shorts captions",
+   "dot": "#d9a35b"
+  },
+  {
+   "title": "Creator brief: AI tools niche"
+  },
+  {
+   "title": "Thumbnail ideas for tutorials",
+   "dot": "#3c8d4f"
+  },
+  {
+   "title": "Podcast clip hooks",
+   "dot": "#3c8d4f"
+  },
+  {
+   "title": "December newsletter draft"
+  },
+  {
+   "title": "Launch post for X and LinkedIn",
+   "dot": "#d9a35b"
+  },
+  {
+   "title": "Reel script: 3 AI tools",
+   "dot": "#3c8d4f"
+  },
+  {
+   "title": "Competitor ad teardown"
+  },
+  {
+   "title": "Landing page copy test"
+  },
+  {
+   "title": "Comment reply drafts"
+  }
+ ],
+ "placeholder": "Build a one-page website and a 5-slide intro deck for a neighbourhood coffee shop: opening hours, a six-drink menu, and a contact button."
+}

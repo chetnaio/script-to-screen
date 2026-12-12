@@ -1,0 +1,198 @@
+<!doctype html><meta charset="utf-8">
+<style>
+*{box-sizing:border-box}
+body{font-family:Roboto,Arial,sans-serif}
+.light{--bg:#fff;--fg:#0f0f0f;--mut:#606060;--line:#e0e0e0;--card:#f9f9f9;--page:#fff;--hover:#f2f2f2}
+.dark{--bg:#212121;--fg:#fff;--mut:#aaa;--line:#3f3f3f;--card:#181818;--page:#0f0f0f;--hover:#2a2a2a}
+#y{position:absolute;inset:0;background:var(--page);color:var(--fg)}
+.abs{position:absolute}
+.nv{position:absolute;left:0;width:256px;height:44px;line-height:44px;padding-left:72px;font-size:14px;color:var(--fg)}
+.box{position:absolute;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+.box .lb{position:absolute;left:12px;top:8px;font-size:12px;color:var(--mut)}
+.box .tx{position:absolute;left:12px;right:60px;top:32px;font-size:15px;line-height:22px;white-space:pre-wrap;color:var(--fg)}
+.box.focus{border:2px solid #3ea6ff;}
+.cnt{position:absolute;right:12px;bottom:8px;font-size:12px;color:var(--mut)}
+.btn{position:absolute;height:36px;line-height:36px;padding:0 16px;background:#065fd4;color:#fff;border-radius:2px;font-weight:500;font-size:14px;letter-spacing:.4px}
+.dark .btn{background:#3ea6ff;color:#0f0f0f}
+.step{position:absolute;top:0;height:72px;text-align:center;font-size:14px;color:var(--mut)}
+.dot{width:24px;height:24px;border-radius:50%;margin:14px auto 6px;border:2px solid var(--mut);line-height:20px;font-size:12px;color:var(--mut)}
+.step.on{color:var(--fg)}.step.on .dot{background:#065fd4;border-color:#065fd4;color:#fff}.dark .step.on .dot{background:#3ea6ff;border-color:#3ea6ff;color:#0f0f0f}
+.step.done .dot{background:#2ba640;border-color:#2ba640;color:#fff}
+.rad{position:absolute;left:0;width:100%;height:60px}
+.rad i{position:absolute;left:0;top:6px;width:20px;height:20px;border-radius:50%;border:2px solid var(--mut)}
+.rad.sel i{border-color:#065fd4}.rad.sel i:after{content:'';position:absolute;left:3px;top:3px;width:10px;height:10px;border-radius:50%;background:#065fd4}
+.rad b{position:absolute;left:36px;top:4px;font-size:15px;font-weight:500}.rad span{position:absolute;left:36px;top:26px;font-size:13px;color:var(--mut)}
+</style>
+<div id="y"></div>
+<script>
+window.DEVICE={w:1920,h:1080,bg:'#fff'};
+(function(){
+const DX=360,DY=90,DW=1200,DH=900;
+const esc=(s)=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const ytlogo='<svg width="30" height="22" viewBox="0 0 30 21"><rect width="30" height="21" rx="6" fill="#f00"/><path d="M12 6l8 4.5-8 4.5z" fill="#fff"/></svg>';
+let E={};
+window.TEMPLATE={
+ build(root,H){
+  const S=H.S;const th=S.theme==='dark'?'dark':'light';
+  const ch=S.channel||{name:'Your Channel',handle:'@yourchannel'};
+  root.parentElement.classList.add(th);document.getElementById('y').className=th;
+  root.style.background=th==='dark'?'#0f0f0f':'#fff';
+  root.className=th;
+  root.innerHTML=`<div id="y2" class="${th}" style="position:absolute;inset:0;background:var(--page);color:var(--fg)">
+   <div class="abs" style="left:0;top:0;width:100%;height:56px;border-bottom:1px solid var(--line)">
+     <div class="abs" style="left:24px;top:17px">☰</div>
+     <div class="abs" style="left:72px;top:17px">${ytlogo}</div><div class="abs" style="left:112px;top:14px;font-size:20px;font-weight:500">Studio</div>
+     <div class="abs" style="left:560px;top:10px;width:800px;height:36px;border:1px solid var(--line);border-radius:4px;line-height:34px;padding-left:16px;color:var(--mut);font-size:15px">Search across your channel</div>
+     <div class="abs" style="right:90px;top:10px;height:36px;line-height:34px;padding:0 14px;border:1px solid var(--line);border-radius:18px;font-size:14px;font-weight:500">＋ Create</div>
+     <div class="abs" style="right:24px;top:12px;width:32px;height:32px;border-radius:50%;background:#7c3aed;color:#fff;text-align:center;line-height:32px;font-weight:500">${esc((ch.name||'C')[0])}</div>
+   </div>
+   <div class="abs" style="left:0;top:56px;width:256px;height:1024px">
+     <div class="abs" style="left:88px;top:24px;width:80px;height:80px;border-radius:50%;background:#7c3aed;color:#fff;text-align:center;line-height:80px;font-size:34px">${esc((ch.name||'C')[0])}</div>
+     <div class="abs" style="left:0;top:114px;width:256px;text-align:center;font-weight:500;font-size:16px">Your channel</div>
+     <div class="abs" style="left:0;top:138px;width:256px;text-align:center;font-size:13px;color:var(--mut)">${esc(ch.name)}</div>
+     ${['Dashboard','Content','Analytics','Comments','Subtitles','Copyright','Earn','Customisation','Audio library'].map((n,i)=>`<div class="nv" style="top:${180+i*48}px;${i==1?'background:var(--hover);font-weight:500;color:#cc0000':''}">${n}</div>`).join('')}
+   </div>
+   <div class="abs" style="left:296px;top:90px;font-size:24px;font-weight:500">Channel content</div>
+   ${['Videos','Shorts','Live','Posts','Playlists'].map((n,i)=>`<div class="abs" style="left:${296+i*92}px;top:140px;font-size:14px;font-weight:500;${i==0?'border-bottom:2px solid var(--fg);padding-bottom:12px':'color:var(--mut)'}">${n}</div>`).join('')}
+   <div class="abs" style="left:296px;top:190px;width:1580px;border-top:1px solid var(--line)"></div>
+   ${[0,1,2,3,4].map(i=>`<div class="abs" style="left:296px;top:${210+i*100}px;width:1580px;height:80px;border-bottom:1px solid var(--line)"><div class="abs" style="left:40px;top:6px;width:120px;height:68px;background:var(--hover);border-radius:4px"></div><div class="abs" style="left:180px;top:14px;width:${300+((i*83)%160)}px;height:12px;background:var(--hover);border-radius:6px"></div><div class="abs" style="left:180px;top:40px;width:${200+((i*57)%140)}px;height:10px;background:var(--hover);border-radius:5px"></div></div>`).join('')}
+   <div id="dim" class="abs" style="inset:0;background:#000;opacity:0"></div>
+   <div id="dlg" class="abs" style="left:${DX}px;top:${DY}px;width:${DW}px;height:${DH}px;background:var(--bg);border-radius:4px;box-shadow:0 8px 40px rgba(0,0,0,.4);overflow:hidden;opacity:0">
+     <div class="abs" style="left:0;top:0;width:100%;height:64px;border-bottom:1px solid var(--line)"><div id="dttl" class="abs" style="left:24px;top:0;line-height:64px;font-size:20px;font-weight:500;width:900px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Upload videos</div><div class="abs" style="right:44px;top:0;line-height:64px;font-size:13px;color:var(--mut)">Saved as private</div><div class="abs" style="right:20px;top:18px;font-size:22px;color:var(--mut)">✕</div></div>
+     <div id="stp" class="abs" style="left:0;top:64px;width:100%;height:72px;border-bottom:1px solid var(--line)"></div>
+     <div id="p0" class="abs" style="left:0;top:136px;width:100%;height:${DH-136-80}px">
+       <div class="abs" style="left:40px;top:12px;font-size:22px;font-weight:500">Details</div>
+       <div id="bt" class="box" style="left:40px;top:56px;width:700px;height:96px"><div class="lb">Title (required)</div><div class="tx" id="ttx"></div><div class="cnt" id="tcnt">0/100</div></div>
+       <div id="bd" class="box" style="left:40px;top:172px;width:700px;height:190px"><div class="lb">Description</div><div class="tx" id="dtx"></div><div class="cnt" id="dcnt">0/5000</div></div>
+       <div class="abs" style="left:40px;top:386px;font-size:16px;font-weight:500">Thumbnail</div>
+       <div class="abs" style="left:40px;top:412px;width:700px;font-size:13px;color:var(--mut);line-height:18px">Select or upload a picture that shows what's in your video. A good thumbnail stands out and draws viewers' attention.</div>
+       <div id="tup" class="abs" style="left:40px;top:464px;width:176px;height:100px;border:1px dashed var(--mut);border-radius:4px;text-align:center;color:var(--mut);font-size:12px"><svg style="margin-top:22px" width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M19 7v2.99s-1.99.01-2 0V7h-3s.01-1.99 0-2h3V2h2v3h3v2h-3zm-3 4V8h-3V5H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-8h-3zM5 19l3-4 2 3 3-4 4 5H5z"/></svg><div style="margin-top:4px">Upload file</div></div>
+       <div id="tcus" class="abs" style="left:232px;top:464px;width:178px;height:100px;border:3px solid #3ea6ff;border-radius:4px;background-size:cover;background-position:center;opacity:0"></div>
+       <div id="tauto" class="abs" style="left:232px;top:464px;"></div>
+       <div class="abs" style="right:40px;top:12px;width:380px;"></div>
+     </div>
+     <div id="side" class="abs" style="left:780px;top:192px;width:380px;height:300px;background:var(--card);border-radius:4px;overflow:hidden">
+        <div style="height:214px;background:#111;position:relative"><div id="pv" class="abs" style="inset:0;background-size:cover;background-position:center;opacity:0"></div><svg class="abs" style="left:170px;top:87px" width="40" height="40" viewBox="0 0 24 24"><path fill="#fff" opacity=".85" d="M8 5v14l11-7z"/></svg></div>
+        <div class="abs" style="left:16px;top:226px;font-size:12px;color:var(--mut)">Video link</div><div class="abs" style="left:16px;top:244px;font-size:13px;color:#065fd4">https://youtu.be/xK9mQ2vL7aE</div>
+        <div class="abs" style="left:16px;top:268px;font-size:12px;color:var(--mut)">Filename</div><div class="abs" id="fn" style="left:16px;top:284px;font-size:13px"></div>
+     </div>
+     <div id="p1" class="abs" style="left:0;top:136px;width:100%;height:600px;opacity:0"><div class="abs" style="left:40px;top:12px;font-size:22px;font-weight:500">Video elements</div><div class="abs" style="left:40px;top:50px;font-size:14px;color:var(--mut)">Use cards and an end screen to show viewers related videos, websites and calls to action.</div></div>
+     <div id="p2" class="abs" style="left:0;top:136px;width:100%;height:600px;opacity:0"><div class="abs" style="left:40px;top:12px;font-size:22px;font-weight:500">Checks</div><div class="abs" style="left:40px;top:50px;font-size:14px;color:var(--mut)">We'll check your video for issues that may restrict its visibility and then you will have the chance to fix issues before publishing.</div>
+        <div class="abs" style="left:40px;top:110px;width:700px;height:70px;border:1px solid var(--line);border-radius:4px"><div class="abs" style="left:16px;top:12px;font-weight:500">Copyright</div><div class="abs" style="left:16px;top:38px;font-size:13px;color:var(--mut)">✔ No issues found</div></div></div>
+     <div id="p3" class="abs" style="left:0;top:136px;width:100%;height:600px;opacity:0"><div class="abs" style="left:40px;top:12px;font-size:22px;font-weight:500">Visibility</div><div class="abs" style="left:40px;top:50px;font-size:14px;color:var(--mut)">Choose when to publish and who can see your video</div>
+        <div class="abs" style="left:40px;top:96px;width:700px;height:330px;border:1px solid var(--line);border-radius:4px"><div class="abs" style="left:20px;top:16px;font-weight:500;font-size:16px">Save or publish</div><div class="abs" style="left:20px;top:40px;font-size:13px;color:var(--mut)">Make your video public, unlisted or private</div>
+          <div class="abs" style="left:20px;top:90px;width:660px;height:200">
+            <div class="rad" id="r0" style="top:0"><i></i><b>Private</b><span>Only you and people you choose can watch your video</span></div>
+            <div class="rad" id="r1" style="top:64px"><i></i><b>Unlisted</b><span>Anyone with the video link can watch your video</span></div>
+            <div class="rad" id="r2" style="top:128px"><i></i><b>Public</b><span>Everyone can watch your video</span></div></div></div>
+        <div id="sch" class="abs" style="left:40px;top:446px;width:700px;height:96px;border:1px solid var(--line);border-radius:4px;opacity:0"><div class="abs" style="left:20px;top:14px;font-weight:500;font-size:16px">Schedule</div><div class="abs" style="left:20px;top:40px;font-size:13px;color:var(--mut)">Select a date to make your video public.</div><div id="sdate" class="abs" style="left:20px;top:62px;height:30px;line-height:28px;padding:0 12px;border:1px solid var(--line);border-radius:4px;font-size:14px"></div></div>
+     </div>
+     <div class="abs" style="left:0;bottom:0;width:100%;height:80px;border-top:1px solid var(--line)">
+        <div id="chk" class="abs" style="left:24px;top:0;line-height:80px;font-size:14px;color:var(--mut)"></div>
+        <div id="nxt" class="btn" style="right:32px;top:22px">NEXT</div>
+     </div>
+   </div>
+   <div id="fp" class="abs" style="left:520px;top:260px;width:880px;height:520px;background:#f6f6f6;border-radius:12px;box-shadow:0 20px 70px rgba(0,0,0,.5);opacity:0;color:#222;font-family:Inter,Roboto,sans-serif"></div>
+   <div id="toast" class="abs" style="left:40px;bottom:40px;width:420px;height:54px;background:#323232;color:#fff;border-radius:4px;line-height:54px;padding-left:20px;font-size:14px;opacity:0">Video published. <span style="color:#3ea6ff;font-weight:500;margin-left:12px">VIEW</span></div>
+  </div>`;
+  const q=(id)=>root.querySelector('#'+id);
+  for(const k of ['dim','dlg','stp','p0','p1','p2','p3','ttx','dtx','tcnt','dcnt','bt','bd','tup','tcus','pv','fn','nxt','chk','sch','sdate','fp','toast','dttl'])E[k]=q(k);
+  E.rad=[q('r0'),q('r1'),q('r2')];
+  // auto-generated thumbs
+  q('tauto').innerHTML='';
+  E.tauto=q('tauto');
+  E.root=root;
+  const f=S.video?.filename||'video.mp4';E.fn.textContent=f;
+  // file picker
+  const th2=S.thumb||{};
+  E.fp.innerHTML=`<div style="height:44px;line-height:44px;padding-left:18px;border-bottom:1px solid #ddd"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#ff5f57;margin-right:8px"></span><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#febc2e;margin-right:8px"></span><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#28c840"></span><span style="margin-left:140px;font-size:14px;font-weight:600">Open</span></div>
+   <div style="position:absolute;left:0;top:45px;width:190px;bottom:0;background:#ececec;padding:14px 16px;font-size:13px;line-height:30px;color:#444">Favorites<br>&nbsp;&nbsp;Desktop<br>&nbsp;&nbsp;<b style="color:#000">Downloads</b><br>&nbsp;&nbsp;Documents</div>
+   <div style="position:absolute;left:190px;top:45px;right:0;bottom:70px;background:#fff;padding:10px 0">
+     ${[['final_cut_v7.mp4','Today'],[th2.filename||'thumbnail.png','Today'],['broll_pack.zip','Yesterday'],['script.pdf','Dec 7']].map((r,i)=>`<div class="fprow" data-i="${i}" style="height:44px;line-height:44px;padding-left:24px;font-size:14px">${r[0]}<span style="position:absolute;right:30px;color:#888;font-size:13px">${r[1]}</span></div>`).join('')}</div>
+   <div style="position:absolute;right:20px;bottom:18px;display:flex;gap:12px"><div style="padding:6px 22px;border:1px solid #ccc;border-radius:6px;background:#fff;font-size:14px">Cancel</div><div id="fpopen" style="padding:6px 26px;border-radius:6px;background:#0a60ff;color:#fff;font-size:14px">Open</div></div>`;
+  E.fprows=[...E.fp.querySelectorAll('.fprow')];
+  E.fpopen=q('fpopen');
+  E.autos=[0,1,2].map(i=>{const d=document.createElement('div');d.style.cssText=`position:absolute;top:0;width:176px;height:100px;border-radius:4px;background:linear-gradient(135deg,${['#3a3a3a,#7a8aa0','#555,#9a8a7a','#2a3a4a,#6a8a9a'][i]});`;E.tauto.appendChild(d);return d;});
+  const th3=S.thumb&&S.thumb.src;
+  if(th3){E.tcus.style.backgroundImage=`url("${th3}")`;E.pv.style.backgroundImage=`url("${th3}")`;}
+ },
+ T(H){const S=H.S;const n=S.nextAt??6;const st=S.steps||[n,n+0.45,n+0.9];return {n,st,pub:S.publishAt??(st[2]+4)};},
+ anchor(name,t,H){
+  const T=this.T(H);
+  const D=(x,y,w,h)=>({x:DX+x+w/2,y:DY+y+h/2,w,h});
+  switch(name){
+   case 'title':return D(40,136+56,700,96);
+   case 'description':return D(40,136+172,700,190);
+   case 'upload-thumb':return D(40,136+464,176,100);
+   case 'custom-thumb':return D(232,136+464,178,100);
+   case 'thumb-section':return D(40,136+380,700,200);
+   case 'next':return D(DW-32-84,DH-80+22,84,36);
+   case 'publish':return D(DW-32-100,DH-80+22,100,36);
+   case 'filepick-file':return {x:520+190+440,y:260+45+10+44*1+22,w:690,h:44};
+   case 'filepick-open':return {x:520+880-20-40,y:260+520-18-18,w:70,h:34};
+   case 'vis-public':return D(40+20,136+96+90+128,300,60);
+   case 'vis-private':return D(40+20,136+96+90,300,60);
+   case 'schedule':return D(40,136+446,700,96);
+   case 'preview':return D(780,192,380,214);
+  }
+ },
+ render(t,H,root){
+  const S=H.S,T=this.T(H);
+  const dlgIn=H.easeOut(H.prog(t,S.openAt??0,0.35));
+  const out=H.easeOut(H.prog(t,T.pub,0.4));
+  E.dlg.style.opacity=dlgIn*(1-out);E.dlg.style.transform=`translateY(${(1-dlgIn)*30}px) scale(${1-out*0.03})`;
+  E.dim.style.opacity=0.55*dlgIn*(1-out);
+  const ti=S.title||{text:'',at:1};
+  const tt=H.typed(ti.text,t,ti.at,ti.cps||22);
+  E.ttx.textContent=tt;E.tcnt.textContent=tt.length+'/100';
+  E.dttl.textContent=(tt||S.video?.filename||'Upload videos');
+  const de=S.description;const dd=de?H.typed(de.text,t,de.at,de.cps||40):'';
+  E.dtx.textContent=dd;E.dcnt.textContent=dd.length+'/5000';
+  const focusT=tt.length>0&&tt.length<ti.text.length,focusD=de&&dd.length>0&&dd.length<de.text.length;
+  E.bt.className='box'+(focusT?' focus':'');E.bd.className='box'+(focusD?' focus':'');
+  E.bt.style.borderWidth=focusT?'2px':'1px';E.bd.style.borderWidth=focusD?'2px':'1px';
+  // thumbnail: picker window then custom thumb lands
+  const th=S.thumb||{};
+  const pk0=th.pickAt??2,pk1=th.at??(pk0+1.6);
+  const pk=(t>=pk0&&t<pk1)?Math.min(H.prog(t,pk0,0.2),1-H.prog(t,pk1-0.15,0.15)):0;
+  E.fp.style.opacity=pk;E.fp.style.transform=`scale(${0.96+0.04*pk})`;
+  const selT=th.selectAt??pk0+0.7;
+  E.fprows.forEach((r,i)=>{r.style.background=(i===1&&t>=selT)?'#0a60ff':'';r.style.color=(i===1&&t>=selT)?'#fff':'#222';});
+  const land=H.easeOut(H.prog(t,pk1,0.4));
+  E.tcus.style.opacity=th.src?land:0;
+  E.tcus.style.transform=`scale(${1.25-0.25*land})`;
+  E.pv.style.opacity=th.src?land:0;
+  // auto thumbs shift right when custom lands
+  E.autos.forEach((a,i)=>{a.style.left=(i*190+(th.src&&t>=pk1?190+ (i? 0:0):0))+'px';a.style.opacity=th.src&&t>=pk1?0.85:1;});
+  E.tauto.style.left='232px';
+  E.tauto.style.transform='';
+  // steps
+  const stage=t<T.st[0]?0:t<T.st[1]?1:t<T.st[2]?2:3;
+  const names=['Details','Video elements','Checks','Visibility'];
+  E.stp.innerHTML=names.map((n,i)=>`<div class="step ${i===stage?'on':i<stage?'done':''}" style="left:${40+i*295}px;width:260px"><div class="dot">${i<stage?'✔':i+1}</div>${n}</div>`).join('');
+  [E.p0,E.p1,E.p2,E.p3].forEach((p,i)=>p.style.opacity=i===stage?1:0);
+  E.p0.style.pointerEvents='none';
+  document.querySelector('#side').style.opacity=stage===0?1:0;
+  E.chk.textContent=stage===0?'✔ Checks complete. No issues found.':stage<3?'':'✔ Checks complete. No issues found.';
+  // visibility
+  const v=S.visibility||{choice:'public',at:T.st[2]+0.8};
+  const choice=t>=v.at?v.choice:'private';
+  const idx={private:0,unlisted:1,public:2,schedule:2}[choice];
+  E.rad.forEach((r,i)=>r.classList.toggle('sel',i===idx));
+  const sched=choice==='schedule';
+  E.sch.style.opacity=sched?H.easeOut(H.prog(t,v.at,0.3)):0;
+  E.sdate.textContent=(v.date||'Dec 12, 2026')+'   '+(v.time||'6:00 PM');
+  E.nxt.textContent=stage<3?'NEXT':(sched?'SCHEDULE':choice==='private'?'SAVE':'PUBLISH');
+  // button press feedback
+  const pressed=(t>=T.n&&t<T.n+0.12)||(t>=T.pub-0.05&&t<T.pub+0.1);
+  E.nxt.style.transform=pressed?'scale(.94)':'';
+  E.toast.style.opacity=H.easeOut(H.prog(t,T.pub+0.2,0.25))*(1-H.prog(t,T.pub+3,0.3));
+  E.toast.firstChild.textContent=sched?'Video scheduled. ':'Video published. ';
+ },
+ cues(H){const T=this.T(H),S=H.S,o=[];if(S.title)o.push({t:S.title.at,type:'typing_start'});if(S.description)o.push({t:S.description.at,type:'typing_start'});
+  const th=S.thumb||{};o.push({t:th.pickAt??2,type:'window_open'});if(th.src)o.push({t:th.at??((th.pickAt??2)+1.6),type:'thumbnail_land',note:'whoosh+pop'});
+  o.push({t:T.n,type:'click_next'});o.push({t:T.pub,type:'publish',note:'chime'});return o;}
+};
+})();
+</script>
+<script src="core.js"></script>

@@ -1,0 +1,190 @@
+{
+ "template": "gmail",
+ "duration": 9,
+ "canvas": {
+  "w": 1920,
+  "h": 1080
+ },
+ "account": {
+  "name": "Chetna",
+  "email": "name@gmail.com"
+ },
+ "inboxBase": 3,
+ "totalBase": 0,
+ "emails": [
+  {
+   "id": "e0",
+   "from": "Marcus Delaney",
+   "subject": "Re: need $1 real quick",
+   "snippet": "Sure man, sending it now. Check your Venmo",
+   "body": "Sure man, sending it now. Check your Venmo\n\nSent from my iPhone",
+   "time": "9:02 AM",
+   "at": 1.0,
+   "unread": true
+  },
+  {
+   "id": "e1",
+   "from": "Priya Raman",
+   "subject": "Re: need $1 real quick",
+   "snippet": "Is this a scam? Lol. What is it for?",
+   "body": "Is this a scam? Lol. What is it for?\n\nSent from my iPhone",
+   "time": "9:04 AM",
+   "at": 1.5,
+   "unread": true
+  },
+  {
+   "id": "e2",
+   "from": "Jonathan Whitaker III",
+   "subject": "Re: Quick favor",
+   "snippet": "I get 400 of these a day. Not today.",
+   "body": "I get 400 of these a day. Not today.\n\nSent from my iPhone",
+   "time": "9:06 AM",
+   "at": 2.0,
+   "unread": true
+  },
+  {
+   "id": "e3",
+   "from": "Elena Voss",
+   "subject": "Re: need $1 real quick",
+   "snippet": "Honestly curious. Sent $5, make it count",
+   "body": "Honestly curious. Sent $5, make it count\n\nSent from my iPhone",
+   "time": "9:11 AM",
+   "at": 2.5,
+   "unread": true
+  },
+  {
+   "id": "e4",
+   "from": "D. Okafor",
+   "subject": "Re: need $1 real quick",
+   "snippet": "Who gave you this number? Remove me.",
+   "body": "Who gave you this number? Remove me.\n\nSent from my iPhone",
+   "time": "9:15 AM",
+   "at": 2.9,
+   "unread": true
+  },
+  {
+   "id": "e5",
+   "from": "Tyler Brandt",
+   "subject": "Re: Quick favor",
+   "snippet": "Haha only a dollar? Here you go 🙂",
+   "body": "Haha only a dollar? Here you go 🙂\n\nSent from my iPhone",
+   "time": "9:21 AM",
+   "at": 3.3,
+   "unread": true
+  },
+  {
+   "id": "e6",
+   "from": "Sofia Marchetti",
+   "subject": "Re: need $1 real quick",
+   "snippet": "What's the catch",
+   "body": "What's the catch\n\nSent from my iPhone",
+   "time": "9:24 AM",
+   "at": 3.6,
+   "unread": true
+  },
+  {
+   "id": "e7",
+   "from": "Ravi Shankar",
+   "subject": "Re: need $1 real quick",
+   "snippet": "Sent. Now tell me what you're building.",
+   "body": "Sent. Now tell me what you're building.\n\nOne dollar, done. Curious what this is for.\n\nSent from my iPhone",
+   "time": "9:31 AM",
+   "at": 3.9,
+   "unread": true
+  },
+  {
+   "id": "e8",
+   "from": "Hannah Cole",
+   "subject": "Re: Quick favor",
+   "snippet": "Ask my assistant, cc'ing her",
+   "body": "Ask my assistant, cc'ing her\n\nSent from my iPhone",
+   "time": "9:40 AM",
+   "at": 4.2,
+   "unread": true
+  },
+  {
+   "id": "e9",
+   "from": "Greg Albright",
+   "subject": "Re: need $1 real quick",
+   "snippet": "You have the wrong guy, I'm broke 😂",
+   "body": "You have the wrong guy, I'm broke 😂\n\nSent from my iPhone",
+   "time": "9:47 AM",
+   "at": 4.5,
+   "unread": true
+  }
+ ],
+ "callouts": [
+  {
+   "t0": 5.5,
+   "t1": 6.4,
+   "target": "row:e7",
+   "color": "#ffd60a",
+   "label": "$1 sent",
+   "stroke": 6,
+   "dim": 0.35
+  }
+ ],
+ "cursor": [
+  {
+   "t": 5.0,
+   "x": 1300,
+   "y": 800
+  },
+  {
+   "t": 5.9,
+   "target": "row:e7",
+   "dx": -300,
+   "click": true
+  },
+  {
+   "t": 8.8,
+   "x": 1100,
+   "y": 700
+  }
+ ],
+ "open": [
+  {
+   "id": "e7",
+   "t": 6.3,
+   "until": 8.6
+  }
+ ],
+ "camera": [
+  {
+   "t": 0,
+   "z": 1,
+   "x": 960,
+   "y": 540
+  },
+  {
+   "t": 5.0,
+   "z": 1,
+   "x": 960,
+   "y": 540
+  },
+  {
+   "t": 5.8,
+   "z": 1.6,
+   "x": 800,
+   "y": 300
+  },
+  {
+   "t": 6.4,
+   "z": 1.6,
+   "x": 800,
+   "y": 300
+  },
+  {
+   "t": 7.0,
+   "z": 1.45,
+   "x": 720,
+   "y": 330
+  },
+  {
+   "t": 9,
+   "z": 1.45,
+   "x": 720,
+   "y": 330
+  }
+ ]
+}

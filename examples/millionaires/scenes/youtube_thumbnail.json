@@ -1,0 +1,78 @@
+{
+ "template": "youtube_studio",
+ "duration": 14,
+ "theme": "dark",
+ "channel": {
+  "name": "Chetna Sharma",
+  "handle": "@ChetnaSharma"
+ },
+ "video": {
+  "filename": "final_cut_v7.mp4"
+ },
+ "openAt": 0,
+ "title": {
+  "text": "I Texted 100 Millionaires For $1 (Here's What Happened)",
+  "at": 1.0,
+  "cps": 24
+ },
+ "description": {
+  "text": "I texted 100 millionaires and asked each for $1. Here's how many replied.",
+  "at": 3.0,
+  "cps": 45
+ },
+ "thumb": {
+  "src": "../thumbnail_final.png",
+  "filename": "thumbnail_final.png",
+  "pickAt": 5.0,
+  "selectAt": 5.9,
+  "at": 6.8
+ },
+ "nextAt": 9.5,
+ "visibility": {
+  "choice": "public",
+  "at": 11.2
+ },
+ "publishAt": 13.0,
+ "cursor": [
+  {
+   "t": 4.2,
+   "x": 900,
+   "y": 600
+  },
+  {
+   "t": 4.9,
+   "target": "upload-thumb",
+   "click": true
+  },
+  {
+   "t": 5.9,
+   "target": "filepick-file",
+   "click": true
+  },
+  {
+   "t": 6.6,
+   "target": "filepick-open",
+   "click": true
+  },
+  {
+   "t": 8.0,
+   "x": 1000,
+   "y": 820
+  },
+  {
+   "t": 9.4,
+   "target": "next",
+   "click": true
+  },
+  {
+   "t": 11.1,
+   "target": "vis-public",
+   "click": true
+  },
+  {
+   "t": 12.9,
+   "target": "publish",
+   "click": true
+  }
+ ]
+}

@@ -1,0 +1,158 @@
+<!doctype html><meta charset="utf-8">
+<style>
+*{box-sizing:border-box}
+body{font-family:Roboto,Arial,sans-serif;color:#202124}
+#g{position:absolute;inset:0;background:#f6f8fc}
+.abs{position:absolute}
+.ic{fill:#5f6368}
+.nav{position:absolute;left:0;width:256px;height:32px;border-radius:0 16px 16px 0;font-size:14px;line-height:32px;padding-left:52px;color:#202124}
+.nav b{position:absolute;right:16px;font-weight:700;font-size:12px}
+.row{position:absolute;left:0;width:100%;height:40px;border-bottom:1px solid #e8eaed;font-size:14px;white-space:nowrap}
+.row .cb{position:absolute;left:20px;top:11px;width:18px;height:18px;border:2px solid #747775;border-radius:2px}
+.row .st{position:absolute;left:52px;top:8px;width:24px;height:24px}
+.row .im{position:absolute;left:82px;top:8px;width:24px;height:24px}
+.row .fr{position:absolute;left:116px;top:0;width:210px;line-height:40px;overflow:hidden;text-overflow:ellipsis}
+.row .sb{position:absolute;left:340px;top:0;right:130px;line-height:40px;overflow:hidden;text-overflow:ellipsis}
+.row .sb .snip{color:#5f6368;font-weight:400}
+.row .tm{position:absolute;right:20px;top:0;width:100px;text-align:right;line-height:40px;font-size:12px}
+.row.u{background:#fff}.row.u .fr,.row.u .sb .sj,.row.u .tm{font-weight:700}
+.row.r{background:#f2f6fc}.row.r .fr,.row.r .sb .sj{font-weight:400}.row.r .tm{font-weight:400;color:#5f6368}
+.lbl{display:inline-block;font-size:12px;padding:0 6px;border-radius:4px;line-height:18px;margin-right:6px;vertical-align:1px;color:#fff;background:#0b8043;font-weight:500}
+.tab{position:absolute;top:0;height:50px;line-height:50px;font-size:14px;color:#5f6368;padding-left:56px}
+.av{border-radius:50%;color:#fff;text-align:center;font-weight:500}
+</style>
+<div id="g"></div>
+<script>
+window.DEVICE={w:1920,h:1080,bg:'#f6f8fc'};
+(function(){
+const ROW0=162, RH=40;
+const logo='<svg width="40" height="30" viewBox="0 0 48 36"><path fill="#4285F4" d="M3 36h8V17.5L0 9.3v23.2C0 34.4 1.6 36 3 36z"/><path fill="#34A853" d="M37 36h8c1.4 0 3-1.6 3-3.5V9.3L37 17.5z"/><path fill="#FBBC04" d="M37 3.5v14l11-8.2V5.6c0-3.4-3.9-5.3-6.5-3.2z"/><path fill="#EA4335" d="M11 17.5V3.5l13 9.8 13-9.8v14L24 27.3z"/><path fill="#C5221F" d="M0 5.6v3.7l11 8.2v-14L6.5 2.4C3.9.4 0 2.2 0 5.6z"/></svg>';
+const star='<svg class="st" viewBox="0 0 24 24"><path fill="#747775" d="M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z"/></svg>';
+const starOn='<svg class="st" viewBox="0 0 24 24"><path fill="#f4b400" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>';
+const imp='<svg class="im" viewBox="0 0 24 24"><path fill="#747775" d="M3 18l5.5-6L3 6h12.6c.7 0 1.3.3 1.7.8L21 12l-3.7 5.2c-.4.5-1 .8-1.7.8H3z" opacity=".8"/></svg>';
+const pal=['#1a73e8','#d93025','#188038','#e37400','#9334e6','#c2185b','#00796b','#5d4037','#3949ab','#6d4c41'];
+const hue=(s)=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return pal[h%pal.length]};
+const esc=(s)=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+let rows=[],byId={},panel,list,thread,order;
+
+window.TEMPLATE={
+ build(root,H){
+  const S=H.S;
+  S.emails.forEach((e,i)=>{e.id=e.id||('e'+i);e.at=e.at??0;});
+  order=S.order||'arrival';
+  const user=S.account||{name:'Chetna',email:'you@gmail.com'};
+  root.innerHTML=`
+  <div class="abs" style="left:0;top:0;width:100%;height:64px">
+    <svg class="abs ic" style="left:20px;top:20px" width="24" height="24" viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+    <div class="abs" style="left:76px;top:17px">${logo}</div>
+    <div class="abs" style="left:126px;top:16px;font-size:22px;color:#5f6368;line-height:32px">Gmail</div>
+    <div class="abs" style="left:256px;top:8px;width:760px;height:48px;border-radius:24px;background:#eaf1fb">
+      <svg class="abs ic" style="left:16px;top:12px" width="24" height="24" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      <div id="q" class="abs" style="left:60px;top:0;line-height:48px;font-size:16px;color:#5f6368">Search mail</div>
+    </div>
+    <div class="abs" style="right:80px;top:20px;display:flex;gap:30px"><svg class="ic" width="24" height="24" viewBox="0 0 24 24"><path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/></svg><svg class="ic" width="24" height="24" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></div>
+    <div class="abs av" style="right:20px;top:12px;width:40px;height:40px;line-height:40px;background:${hue(user.name)};font-size:18px">${esc(user.name[0])}</div>
+  </div>
+  <div class="abs" id="comp" style="left:8px;top:80px;width:150px;height:56px;border-radius:16px;background:#c2e7ff;font-size:14px;font-weight:500;line-height:56px;padding-left:56px">Compose
+    <svg class="abs" style="left:18px;top:16px" width="24" height="24" viewBox="0 0 24 24"><path fill="#001d35" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 000-1.41l-2.34-2.34a.996.996 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></div>
+  <div id="nav"></div>
+  <div class="abs" id="panel" style="left:256px;top:64px;width:1648px;height:1008px;background:#fff;border-radius:16px;overflow:hidden">
+    <div class="abs" style="left:0;top:0;width:100%;height:48px;border-bottom:1px solid #f1f3f4">
+      <div class="abs" style="left:20px;top:15px;width:18px;height:18px;border:2px solid #747775;border-radius:2px"></div>
+      <svg class="abs ic" style="left:60px;top:12px" width="24" height="24" viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+      <svg class="abs ic" style="left:100px;top:12px" width="24" height="24" viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+      <div id="count" class="abs" style="right:100px;top:0;line-height:48px;font-size:12px;color:#5f6368"></div>
+    </div>
+    <div id="tabs" class="abs" style="left:0;top:48px;width:100%;height:50px;border-bottom:1px solid #e8eaed">
+      <div class="tab" style="left:0;width:280px;color:#0b57d0;border-bottom:3px solid #0b57d0;font-weight:500">Primary</div>
+      <div class="tab" style="left:280px;width:280px">Promotions</div>
+      <div class="tab" style="left:560px;width:280px">Social</div>
+    </div>
+    <div id="list" class="abs" style="left:0;top:98px;width:100%;height:910px;overflow:hidden"></div>
+    <div id="thread" class="abs" style="left:0;top:0;width:100%;height:100%;background:#fff;opacity:0;pointer-events:none"></div>
+  </div>`;
+  const nav=[['Inbox','M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2zm0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19v10z'],['Starred','M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24z'],['Snoozed','M12 2a10 10 0 100 20 10 10 0 000-20zm4.2 14.2L11 13V7h1.5v5.2l4.5 2.7-.8 1.3z'],['Sent','M2.01 21L23 12 2.01 3 2 10l15 2-15 2z'],['Drafts','M3 5v14h18V5H3zm16 4l-7 4.5L5 9V7l7 4.5L19 7v2z'],['More','M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z']];
+  const nv=root.querySelector('#nav');
+  nv.innerHTML=nav.map((n,i)=>`<div class="nav" id="nav${i}" style="top:${148+i*32}px;${i==0?'background:#d3e3fd;font-weight:700':''}"><svg class="abs" style="left:18px;top:4px" width="24" height="24" viewBox="0 0 24 24"><path fill="${i==0?'#001d35':'#444746'}" d="${n[1]}"/></svg>${n[0]}${i==0?'<b id="inb"></b>':''}</div>`).join('');
+  list=root.querySelector('#list');thread=root.querySelector('#thread');panel=root.querySelector('#panel');
+  rows=S.emails.map((e)=>{
+    const d=document.createElement('div');d.className='row u';
+    d.innerHTML=`<div class="cb"></div>${e.star?starOn:star}${imp}<div class="fr">${esc(e.from)}</div><div class="sb">${e.label?`<span class="lbl">${esc(e.label)}</span>`:''}<span class="sj">${esc(e.subject)}</span><span class="snip"> - ${esc(e.snippet||'')}</span></div><div class="tm">${esc(e.time||'')}</div>`;
+    list.appendChild(d);byId[e.id]=d;return {e,d};
+  });
+ },
+ // vertical placement of every row at time t
+ layout(t,H){
+  const S=H.S,res={};
+  const vis=S.emails.filter(e=>t>=e.at);
+  if(order==='arrival'){
+    // newest on top; older rows ease down as each new mail lands
+    S.emails.forEach(e=>{
+      let shift=0;
+      for(const o of S.emails){ if(o.at>e.at||(o.at===e.at&&S.emails.indexOf(o)>S.emails.indexOf(e))) shift+=H.easeOut(H.prog(t,o.at,0.28)); }
+      res[e.id]={y:shift*RH,vis:t>=e.at,k:H.prog(t,e.at,0.28)};
+    });
+  } else {
+    S.emails.forEach((e,i)=>{res[e.id]={y:i*RH,vis:t>=e.at,k:H.prog(t,e.at,0.2)};});
+  }
+  const sc=H.keys(S.scroll,t,['y']);res.__scroll=sc?sc.y:0;
+  return res;
+ },
+ anchor(name,t,H){
+  const [k,id]=name.split(':');
+  if(k==='row'||k==='subject'||k==='sender'||k==='star'){
+    const L=this.layout(t,H),r=L[id];if(!r)return null;
+    const yy=162+r.y-L.__scroll+20;
+    if(k==='row')return {x:256+824,y:yy,w:1648,h:40};
+    if(k==='subject')return {x:256+340+300,y:yy,w:640,h:30};
+    if(k==='sender')return {x:256+116+90,y:yy,w:190,h:30};
+    if(k==='star')return {x:256+64,y:yy,w:28,h:28};
+  }
+  if(name==='search')return {x:256+500,y:32,w:760,h:48};
+  if(name==='compose')return {x:83,y:108,w:150,h:56};
+  if(name==='back')return {x:256+36,y:64+24,w:30,h:30};
+  if(name==='count')return {x:256+1648-130,y:64+24,w:160,h:30};
+  if(name==='inbox')return {x:128,y:164,w:240,h:32};
+ },
+ render(t,H,root){
+  const S=H.S,L=this.layout(t,H);
+  // search typing + inbox counts
+  const q=S.search; const qEl=root.querySelector('#q');
+  if(q){const s=H.typed(q.text,t,q.at,q.cps||16);qEl.textContent=s||'Search mail';qEl.style.color=s?'#202124':'#5f6368';}
+  const shown=S.emails.filter(e=>t>=e.at);
+  const total=(S.totalBase||0)+shown.length;
+  root.querySelector('#count').textContent=total?`1–${Math.min(50,total)} of ${total.toLocaleString()}`:'';
+  const unread=shown.filter(e=>e.unread!==false&&!(S.open||[]).some(o=>o.id===e.id&&t>=o.t)).length+(S.inboxBase||0);
+  root.querySelector('#inb').textContent=unread?unread.toLocaleString():'';
+  const lh=910;
+  rows.forEach(({e,d})=>{
+    const r=L[e.id];const y=r.y-L.__scroll;
+    const opened=(S.open||[]).some(o=>o.id===e.id&&t>=o.t);
+    const read=e.unread===false||opened;
+    d.className='row '+(read?'r':'u');
+    d.style.transform=`translateY(${y}px)`;
+    d.style.display=(r.vis&&y>-RH&&y<lh)?'block':'none';
+    const k=order==='arrival'?H.easeOut(r.k):1;
+    d.style.opacity=r.vis?(order==='arrival'?k:H.easeOut(r.k)):0;
+    // in arrival mode the new row slides in from the left
+    if(order==='arrival'&&r.vis&&r.k<1)d.style.transform=`translate(${-60*(1-k)}px,${y}px)`;
+  });
+  // open email (thread view)
+  let cur=null;for(const o of S.open||[]){if(t>=o.t&&(o.until==null||t<o.until))cur=o;}
+  if(cur){
+    const e=S.emails.find(x=>x.id===cur.id);
+    if(thread.dataset.id!==cur.id){thread.dataset.id=cur.id;
+      thread.innerHTML=`<div class="abs" style="left:0;top:0;width:100%;height:48px;border-bottom:1px solid #f1f3f4"><svg class="abs ic" style="left:20px;top:12px" width="24" height="24" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></div>
+      <div class="abs" style="left:72px;top:72px;right:72px;font-size:22px;line-height:28px">${esc(e.subject)}</div>
+      <div class="abs av" style="left:20px;top:132px;width:40px;height:40px;line-height:40px;font-size:18px;background:${hue(e.from)}">${esc(e.from[0].toUpperCase())}</div>
+      <div class="abs" style="left:72px;top:130px;font-size:14px"><b>${esc(e.from)}</b> <span style="color:#5f6368;font-size:12px">&lt;${esc(e.addr||e.from.toLowerCase().replace(/[^a-z]/g,'')+'@gmail.com')}&gt;</span><div style="color:#5f6368;font-size:12px;margin-top:2px">to me ▾</div></div>
+      <div class="abs" style="right:40px;top:132px;font-size:12px;color:#5f6368">${esc(e.fullTime||e.time||'')}</div>
+      <div class="abs" style="left:72px;top:200px;right:120px;font-size:15px;line-height:22px;white-space:pre-wrap">${esc(e.body||e.snippet||'')}</div>`;}
+    thread.style.opacity=H.easeOut(H.prog(t,cur.t,0.2));
+  } else {thread.style.opacity=0;thread.dataset.id='';}
+ },
+ cues(H){const out=[];for(const e of H.S.emails)if(e.at>0&&H.S.ping!==false)out.push({t:e.at,type:'mail_ping',note:e.from});return out;}
+};
+})();
+</script>
+<script src="core.js"></script>

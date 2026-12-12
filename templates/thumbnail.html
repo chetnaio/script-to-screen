@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:IDG;src:url(assets/runable/IDGroteskSemibold.woff2) format('woff2');font-weight:600}
+@font-face{font-family:IDG;src:url(assets/runable/IDGroteskBold.woff2) format('woff2');font-weight:700}
+@font-face{font-family:Anton;src:url(assets/fonts/Anton-Regular.ttf)}
+html,body{margin:0;background:#000}#w{position:relative;width:960px;height:540px;transform-origin:0 0}
+</style></head><body><div id="w"></div>
+<script src="assets/runable/thumbs.js"></script>
+<script>
+// thumbnail.html?d=<base64 JSON {th, v, scale}> renders one finished thumbnail (export at 1280x720 with scale 1.3333)
+const d=JSON.parse(decodeURIComponent(escape(atob(new URLSearchParams(location.search).get('d')))));
+const w=document.getElementById('w');w.style.transform=`scale(${d.scale||1})`;w.innerHTML=THUMB(d.th,Object.assign({radius:0},d.v));
+document.fonts.ready.then(()=>{THUMB_ANIM(w,99);document.title='ready'});
+</script></body></html>

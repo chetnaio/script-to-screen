@@ -1,0 +1,192 @@
+{
+ "template": "motion_reel",
+ "canvas": {
+  "w": 1080,
+  "h": 1920
+ },
+ "duration": 24.8,
+ "timer": {
+  "t0": 3.6,
+  "t1": 12.2,
+  "from": 0,
+  "to": 30
+ },
+ "captions": [
+  {
+   "t0": 0.15,
+   "t1": 3.5,
+   "text": "You can now connect Runable to YouTube",
+   "keys": [
+    "youtube"
+   ]
+  },
+  {
+   "t0": 3.7,
+   "t1": 6.3,
+   "text": "and it takes about 30 seconds.",
+   "keys": [
+    "30"
+   ]
+  },
+  {
+   "t0": 6.5,
+   "t1": 9.5,
+   "text": "Open Plugins, search YouTube, hit connect.",
+   "keys": [
+    "connect"
+   ]
+  },
+  {
+   "t0": 9.7,
+   "t1": 12.1,
+   "text": "Sign in and approve.",
+   "keys": [
+    "approve"
+   ]
+  },
+  {
+   "t0": 12.3,
+   "t1": 16.9,
+   "text": "Then ask for a title, three hooks and the description.",
+   "keys": [
+    "title",
+    "hooks",
+    "description"
+   ]
+  },
+  {
+   "t0": 17.1,
+   "t1": 21.4,
+   "text": "It writes all of it in one chat.",
+   "keys": [
+    "one"
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "kind": "result",
+   "t0": 0.0,
+   "t1": 3.6,
+   "in": "cut",
+   "headline": [
+    "Connect {yt} YouTube",
+    "to Runable"
+   ],
+   "hlAt": 1.7,
+   "capTop": 1470,
+   "result": {
+    "title": "Connect YouTube to Runable in 30 Seconds (Full Setup)",
+    "titleTag": "53/60 characters",
+    "hooksLabel": "Hooks for the first 3 seconds",
+    "best": 1,
+    "hooks": [
+     "Your next YouTube description, written in one chat.",
+     "Stop writing YouTube descriptions by hand.",
+     "I connected YouTube to Runable in 30 seconds."
+    ]
+   }
+  },
+  {
+   "kind": "connect",
+   "t0": 3.6,
+   "t1": 6.4,
+   "in": "whip",
+   "checkAt": 1.45
+  },
+  {
+   "kind": "plugin",
+   "t0": 6.4,
+   "t1": 9.6,
+   "in": "zoom",
+   "clickAt": 2.05,
+   "plugin": {
+    "name": "YouTube",
+    "search": "YouTube",
+    "desc": "Upload videos, read metrics and answer comments",
+    "name2": "YouTube Analytics",
+    "desc2": "Read channel and video analytics reports"
+   }
+  },
+  {
+   "kind": "consent",
+   "t0": 9.6,
+   "t1": 12.2,
+   "in": "whipup",
+   "selectAt": 0.95,
+   "continueAt": 1.95,
+   "capTop": 1560,
+   "consent": {
+    "app": "Social Media Connector",
+    "initial": "C",
+    "avatarBg": "#1a73e8",
+    "email": "name@channel.com",
+    "scopes": [
+     "Manage your YouTube account",
+     "Manage your YouTube videos",
+     "View your YouTube account",
+     "View YouTube Analytics reports"
+    ]
+   }
+  },
+  {
+   "kind": "composer",
+   "t0": 12.2,
+   "t1": 17.0,
+   "in": "whip",
+   "top": 680,
+   "sendAt": 4.55,
+   "composer": {
+    "greeting": "Good evening, Chetna",
+    "model": "Fable 5.2",
+    "attach": {
+     "name": "connect-youtube-final.mp4",
+     "meta": "Video \u00b7 48 MB"
+    },
+    "lines": [
+     "Write an SEO title for this video, under 60 characters, main keyword first.",
+     "Give me three hooks for the first 3 seconds.",
+     "Pick the strongest one and write the description."
+    ]
+   }
+  },
+  {
+   "kind": "stream",
+   "t0": 17.0,
+   "t1": 21.6,
+   "in": "cut",
+   "top": 230,
+   "hlAt": 2.35,
+   "scroll": 0,
+   "capTop": 1660,
+   "result": {
+    "prompt": [
+     "Write an SEO title for this video, under 60 characters\u2026",
+     "Give me three hooks for the first 3 seconds.",
+     "Pick the strongest one and write the description."
+    ],
+    "title": "Connect YouTube to Runable in 30 Seconds (Full Setup)",
+    "titleTag": "53/60",
+    "hooksLabel": "Hooks for the first 3 seconds",
+    "best": 1,
+    "hooks": [
+     "Your next YouTube description, written in one chat.",
+     "Stop writing YouTube descriptions by hand.",
+     "I connected YouTube to Runable in 30 seconds."
+    ],
+    "desc": "Stop writing YouTube descriptions by hand. In this video I connect YouTube to Runable in about 30 seconds, then one chat writes the title, hooks and this description."
+   }
+  },
+  {
+   "kind": "cta",
+   "t0": 21.6,
+   "t1": 24.8,
+   "in": "pop",
+   "captions": false,
+   "cta": {
+    "word": "YOUTUBE",
+    "sub": "and I'll send you the full step-by-step guide"
+   }
+  }
+ ]
+}

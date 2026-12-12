@@ -1,0 +1,92 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+  #stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+  .layer{position:absolute;inset:0;width:1080px;height:1920px;overflow:hidden}
+  .layer img.full{position:absolute;inset:0;width:1080px;height:1920px;display:block}
+  #behind,#front{pointer-events:none}
+  .canvas{position:absolute;inset:0;background:
+     radial-gradient(900px 700px at 8% 6%, rgba(90,160,255,.34), transparent 70%),
+     radial-gradient(900px 800px at 96% 96%, rgba(170,120,255,.20), transparent 70%), #fff}
+  .tile{position:absolute;border-radius:20%;background:linear-gradient(160deg,rgba(255,255,255,.96),rgba(244,247,252,.86));
+     box-shadow:0 1px 1px rgba(20,30,60,.06),0 6px 14px rgba(20,30,60,.08),0 24px 48px rgba(20,30,60,.12),inset 0 1px 0 #fff;
+     display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.9)}
+  .tile svg{width:46%;height:46%}
+</style></head>
+<body><div id="stage">
+  <div class="layer" id="room"><img class="full" id="roomImg"></div>
+  <div class="layer" id="behind"></div>
+  <div class="layer" id="me"><img class="full" id="cutImg"></div>
+  <div class="layer" id="front"></div>
+</div>
+<script>
+// ---------- data ----------
+const Q = new URLSearchParams(location.search);
+const META = window.__META || {fps:30, frames:90, words:[], plate:false};
+const FPS = META.fps;
+const pad = n => String(n).padStart(5, "0");
+const frameOf = t => Math.max(1, Math.min(META.frames, Math.floor(t * FPS) + 1));
+
+// ---------- easings ----------
+const clamp = (x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const E = {
+  expoOut: x => x>=1?1:1-Math.pow(2,-10*x),
+  inOut: x => x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,
+  lin: x => x,
+};
+const prog = (t, start, dur, ease=E.expoOut) => ease(clamp((t-start)/dur));
+const lerp = (a,b,p)=>a+(b-a)*p;
+
+// ---------- helpers from the guide ----------
+function canvas(){ const d=document.createElement("div"); d.className="canvas"; return d; }
+const ICON = {
+  chart:'<svg viewBox="0 0 24 24" fill="none" stroke="#2f6bff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 8-9"/></svg>',
+  wave:'<svg viewBox="0 0 24 24" fill="none" stroke="#2f6bff" stroke-width="2.2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>',
+  play:'<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="#2f6bff"/></svg>',
+  ring:'<svg viewBox="0 0 24 24" fill="none" stroke-width="3"><circle cx="12" cy="12" r="8" stroke="#dbe3f5"/><path d="M12 4a8 8 0 0 1 8 8" stroke="#2f6bff" stroke-linecap="round"/></svg>',
+  toggle:'<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="5" fill="#2f6bff"/><circle cx="17" cy="12" r="3.6" fill="#fff"/></svg>',
+  dots:'<svg viewBox="0 0 24 24"><circle cx="7" cy="8" r="3" fill="#ff6b6b"/><circle cx="17" cy="8" r="3" fill="#ffc44d"/><circle cx="7" cy="17" r="3" fill="#3ddc97"/><circle cx="17" cy="17" r="3" fill="#2f6bff"/></svg>',
+  cursor:'<svg viewBox="0 0 24 24"><path d="M5 3l13 8-6 1.5L9 19z" fill="#1d1d1f"/></svg>',
+};
+const KINDS = Object.keys(ICON);
+function tile(kind, size){ const d=document.createElement("div"); d.className="tile";
+  d.style.width=d.style.height=size+"px"; d.innerHTML=ICON[kind]||ICON.chart; return d; }
+
+// ---------- word timing: every effect starts 0.08 s before its word ----------
+function wordAt(word, nth=1){
+  const w = (META.words||[]).filter(x => x.w.toLowerCase().replace(/[^a-z0-9']/g,"") === word.toLowerCase().replace(/[^a-z0-9']/g,""));
+  return w.length ? w[Math.min(nth,w.length)-1].start - 0.08 : null;
+}
+
+// ---------- effects registry: each is build() once + seek(t) pure ----------
+const EFFECTS = [];   // { name, at, build(L), seek(t, L) }
+window.addEffect = fx => EFFECTS.push(fx);
+
+// ---------- seek(t): sets every style from t alone ----------
+const L = { room: document.getElementById("room"), behind: document.getElementById("behind"),
+            me: document.getElementById("me"), front: document.getElementById("front") };
+const roomImg = document.getElementById("roomImg"), cutImg = document.getElementById("cutImg");
+let built = false;
+function build(){
+  if (built) return; built = true;
+  if (Q.get("check") === "red") { L.behind.style.background = "#ff0000"; }
+  for (const fx of EFFECTS) fx.build && fx.build(L, {canvas, tile, KINDS});
+}
+window.seek = async function(t){
+  build();
+  const H = window.RIG && RIG.hold;
+  const f = (H && t >= H.at && t < (H.until ?? 1e9)) ? frameOf(H.at) : frameOf(t);
+  const roomSrc = (window.__usePlate && META.plate) ? "plate.jpg" : `cam/${pad(f)}.jpg`;
+  if (!roomImg.src.endsWith(roomSrc)) roomImg.src = roomSrc;
+  const cutSrc = `cut/${pad(f)}.png`;
+  if (!cutImg.src.endsWith(cutSrc)) cutImg.src = cutSrc;
+  L.room.style.filter = L.me.style.filter = "";
+  for (const fx of EFFECTS) fx.seek && fx.seek(t, L, {prog, lerp, E, clamp, frameOf});
+  await Promise.all([roomImg, cutImg, ...document.querySelectorAll("#behind img,#front img")]
+    .map(i => i.decode().catch(()=>{})));
+};
+</script>
+<script src="effects.js"></script>
+<script src="clip.js"></script>
+</body></html>

@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8">
+<style>*{box-sizing:border-box}body{font-family:Montserrat,Inter,Arial,sans-serif}.abs{position:absolute}</style>
+<script>
+// Motion-graphic payoff card: big counter + 10x10 grid of people lighting up (or a ring).
+window.DEVICE={w:1920,h:1080,bg:'#0b0b0f'};
+(function(){
+let E={};
+window.TEMPLATE={
+ build(root,H){
+  const S=H.S,c=S.colors||{};const bg=c.bg||'#0b0b0f',fg=c.fg||'#fff',ac=c.accent||'#ffe14a',dim=c.dim||'#26262e';
+  root.style.background=bg;
+  const of=S.of||100;
+  root.innerHTML=`<div class="abs" style="left:0;top:90px;width:100%;text-align:center;font-size:44px;font-weight:700;letter-spacing:6px;color:${fg};opacity:.7">${S.kicker||''}</div>
+   <div id="num" class="abs" style="left:0;top:${S.layout==='ring'?330:180}px;width:${S.layout==='grid'?'50%':'100%'};text-align:center;font-size:330px;font-weight:900;color:${ac};line-height:1">0</div>
+   <div class="abs" id="lab" style="left:0;top:${S.layout==='ring'?700:530}px;width:${S.layout==='grid'?'50%':'100%'};text-align:center;font-size:64px;font-weight:800;color:${fg}">${S.label||''}</div>
+   <div class="abs" style="left:0;top:${S.layout==='ring'?800:620}px;width:${S.layout==='grid'?'50%':'100%'};text-align:center;font-size:36px;color:${fg};opacity:.6">${S.sub||''}</div>
+   <div id="grid" class="abs" style="left:1000px;top:190px;width:760px;height:700px"></div>`;
+  E.num=root.querySelector('#num');E.dots=[];
+  if(S.layout!=='ring'){const g=root.querySelector('#grid');const cols=10;for(let i=0;i<of;i++){const d=document.createElement('div');const x=(i%cols)*76,y=Math.floor(i/cols)*70;d.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:56px;height:56px;border-radius:50%;background:${dim}`;g.appendChild(d);E.dots.push(d);}}
+  if(S.layout==='ring'){root.querySelector('#grid').innerHTML=`<svg width="760" height="700" viewBox="0 0 760 700"><circle cx="380" cy="350" r="300" fill="none" stroke="${dim}" stroke-width="40"/><circle id="arc" cx="380" cy="350" r="300" fill="none" stroke="${ac}" stroke-width="40" stroke-linecap="round" transform="rotate(-90 380 350)" stroke-dasharray="${2*Math.PI*300}" stroke-dashoffset="${2*Math.PI*300}"/></svg>`;E.arc=root.querySelector('#arc');}
+  E.ac=ac;E.dim=dim;
+ },
+ render(t,H,root){
+  const S=H.S,v=S.value,of=S.of||100;
+  const k=H.easeOut(H.prog(t,S.at??0.5,S.dur??2.5));
+  const n=Math.round(v*k);E.num.textContent=S.prefix?S.prefix+n:n+(S.suffix||'');
+  E.dots.forEach((d,i)=>{const on=i<n;d.style.background=on?E.ac:E.dim;d.style.transform=on?`scale(${1+0.25*Math.max(0,1-(n-i)/4)})`:'';});
+  if(E.arc)E.arc.style.strokeDashoffset=2*Math.PI*300*(1-(v/of)*k);
+  const pop=1+0.06*Math.max(0,1-Math.abs(t-((S.at??0.5)+(S.dur??2.5)))/0.2);E.num.style.transform=`scale(${pop})`;
+ },
+ cues(H){return[{t:H.S.at??0.5,type:'count_start',note:'rising tick'},{t:(H.S.at??0.5)+(H.S.dur??2.5),type:'count_land',note:'impact + chime'}];}
+};
+})();
+</script>
+<script src="core.js"></script>

@@ -1,0 +1,159 @@
+{
+ "template": "reel_overlay",
+ "canvas": {
+  "w": 1080,
+  "h": 1920
+ },
+ "bg": "#0e0e12",
+ "duration": 48.72,
+ "slots": [],
+ "chips": [
+  {
+   "t0": 7.1,
+   "t1": 11.58,
+   "n": "",
+   "text": "30-second setup"
+  },
+  {
+   "t0": 11.73,
+   "t1": 14.15,
+   "n": "1",
+   "text": "Open Runable → Plugins"
+  },
+  {
+   "t0": 14.3,
+   "t1": 16.02,
+   "n": "2",
+   "text": "Search YouTube → Connect"
+  },
+  {
+   "t0": 16.17,
+   "t1": 20.31,
+   "n": "3",
+   "text": "Sign in → Approve"
+  },
+  {
+   "t0": 20.46,
+   "t1": 23.56,
+   "n": "4",
+   "text": "Connected ✓ → back to chat"
+  },
+  {
+   "t0": 23.71,
+   "t1": 25.09,
+   "n": "",
+   "text": "Now the fun part"
+  },
+  {
+   "t0": 37.42,
+   "t1": 39.83,
+   "n": "",
+   "text": "Hit send"
+  },
+  {
+   "t0": 39.98,
+   "t1": 43.98,
+   "n": "",
+   "text": "The output"
+  }
+ ],
+ "rings": [],
+ "blurs": [],
+ "hooks": [
+  {
+   "t0": 0.4,
+   "t1": 6.95,
+   "text": "Connect Runable\nto YouTube"
+  }
+ ],
+ "vo": [
+  {
+   "t0": 0.4,
+   "t1": 6.95,
+   "text": "YouTube just got killed, so you can now connect runnable to YouTube and it runs your channel for you."
+  },
+  {
+   "t0": 7.1,
+   "t1": 11.58,
+   "text": "It takes about 30 seconds to set up, so let me show you."
+  },
+  {
+   "t0": 11.73,
+   "t1": 14.15,
+   "text": "First, open runnable and go to plugins."
+  },
+  {
+   "t0": 14.3,
+   "t1": 16.02,
+   "text": "Search YouTube and click connect."
+  },
+  {
+   "t0": 16.17,
+   "t1": 20.31,
+   "text": "Sign in with the channel you want to run and approve it."
+  },
+  {
+   "t0": 20.46,
+   "t1": 23.56,
+   "text": "Once it says connected, go back to the chat."
+  },
+  {
+   "t0": 23.71,
+   "t1": 25.09,
+   "text": "Now the fun part."
+  },
+  {
+   "t0": 25.24,
+   "t1": 30.76,
+   "text": "Type: write an SEO title for this video, under 60 characters, with the main keyword first."
+  },
+  {
+   "t0": 30.91,
+   "t1": 34.36,
+   "text": "Then: give me three hooks for the first 3 seconds."
+  },
+  {
+   "t0": 34.51,
+   "t1": 37.27,
+   "text": "Pick the strongest one and write the description."
+  },
+  {
+   "t0": 37.42,
+   "t1": 39.83,
+   "text": "Hit send and watch it do it."
+  },
+  {
+   "t0": 44.13,
+   "t1": 48.72,
+   "text": "Just comment YOUTUBE and I'll share the full step-by-step guide with you."
+  }
+ ],
+ "prompt": {
+  "t0": 25.24,
+  "t1": 39.83,
+  "lines": [
+   {
+    "at": 25.49,
+    "text": "Write an SEO title for this video, under 60 characters, with the main keyword first.",
+    "cps": 17.43
+   },
+   {
+    "at": 31.16,
+    "text": "Give me three hooks for the first 3 seconds.",
+    "cps": 16.0
+   },
+   {
+    "at": 34.76,
+    "text": "Pick the strongest one and write the description.",
+    "cps": 23.79
+   }
+  ]
+ },
+ "cta": {
+  "t0": 46.72,
+  "t1": 48.72,
+  "word": "YOUTUBE",
+  "sub": "and I'll send you the full step-by-step guide",
+  "avatar": "C"
+ }
+}

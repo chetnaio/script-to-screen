@@ -1,0 +1,518 @@
+{
+ "template": "runable_app",
+ "canvas": {
+  "w": 1080,
+  "h": 1920
+ },
+ "bg": "#0e0e12",
+ "duration": 48.72,
+ "deviceRadius": 18,
+ "user": {
+  "name": "Chetna Sharma",
+  "initial": "C",
+  "avatarBg": "#3b5bdb"
+ },
+ "greeting": "Good evening, Chetna",
+ "model": "Fable 5.2",
+ "history": [
+  {
+   "title": "Weekly Shorts captions",
+   "dot": "#d9a35b"
+  },
+  {
+   "title": "Creator brief: AI tools niche"
+  },
+  {
+   "title": "Thumbnail ideas for tutorials",
+   "dot": "#3c8d4f"
+  },
+  {
+   "title": "Podcast clip hooks",
+   "dot": "#3c8d4f"
+  },
+  {
+   "title": "December newsletter draft"
+  },
+  {
+   "title": "Launch post for X and LinkedIn",
+   "dot": "#d9a35b"
+  },
+  {
+   "title": "Reel script: 3 AI tools",
+   "dot": "#3c8d4f"
+  },
+  {
+   "title": "Competitor ad teardown"
+  },
+  {
+   "title": "Landing page copy test"
+  },
+  {
+   "title": "Comment reply drafts"
+  }
+ ],
+ "placeholder": "Build a one-page website and a 5-slide intro deck for a neighbourhood coffee shop: opening hours, a six-drink menu, and a contact button.",
+ "screens": [
+  {
+   "t": 0,
+   "s": "chat",
+   "freeze": 48.72
+  },
+  {
+   "t": 7.0,
+   "s": "home"
+  },
+  {
+   "t": 13.1,
+   "s": "plugins"
+  },
+  {
+   "t": 23.08,
+   "s": "home",
+   "placeholder": ""
+  },
+  {
+   "t": 38.17,
+   "s": "chat"
+  }
+ ],
+ "plugins": {
+  "search": {
+   "at": 14.25,
+   "text": "YouTube",
+   "cps": 13
+  },
+  "hover_at": 15.0,
+  "plus_at": 15.57,
+  "connected_at": 19.81
+ },
+ "google": {
+  "open_at": 15.969999999999999,
+  "account_at": 17.020000000000003,
+  "consent_at": 17.470000000000002,
+  "selectall_at": 18.32,
+  "continue_at": 19.16,
+  "close_at": 19.709999999999997,
+  "account": {
+   "name": "Chetna Sharma",
+   "initial": "C",
+   "bg": "#1a73e8",
+   "email": "name@channel.com"
+  },
+  "scopes": [
+   "Manage your YouTube account",
+   "See, edit and permanently delete your YouTube videos, ratings, comments and captions",
+   "Manage your YouTube videos",
+   "View your YouTube account",
+   "View YouTube Analytics reports for your YouTube content"
+  ]
+ },
+ "toast": {
+  "t0": 19.91,
+  "t1": 22.859999999999996,
+  "text": "YouTube connected"
+ },
+ "home": {
+  "after": 22.959999999999997,
+  "attach": {
+   "name": "connect-youtube-final.mp4",
+   "meta": "Video · 48 MB",
+   "drag0": 23.76,
+   "drop": 24.79,
+   "upload": 0.8
+  },
+  "typing": [
+   {
+    "at": 25.49,
+    "text": "Write an SEO title for this video, under 60 characters, with the main keyword first.",
+    "cps": 17.43
+   },
+   {
+    "at": 31.16,
+    "text": "Give me three hooks for the first 3 seconds.",
+    "cps": 16.0
+   },
+   {
+    "at": 34.76,
+    "text": "Pick the strongest one and write the description.",
+    "cps": 23.79
+   }
+  ],
+  "send_at": 38.02
+ },
+ "chat": {
+  "title": "SEO title, hooks and description",
+  "user": "Write an SEO title for this video, under 60 characters, with the main keyword first.\nGive me three hooks for the first 3 seconds.\nPick the strongest one and write the description.",
+  "attach": {
+   "name": "connect-youtube-final.mp4",
+   "meta": "Video · 48 MB"
+  },
+  "stream": [
+   39.379999999999995,
+   43.58
+  ],
+  "reply": [
+   {
+    "type": "h",
+    "text": "SEO title"
+   },
+   {
+    "type": "p",
+    "id": "title",
+    "text": "Connect YouTube to Runable in 30 Seconds (Full Setup)",
+    "tag": "53/60"
+   },
+   {
+    "type": "h",
+    "text": "Hooks for the first 3 seconds"
+   },
+   {
+    "type": "li",
+    "n": "1.",
+    "text": "Your next YouTube description, written in one chat."
+   },
+   {
+    "type": "li",
+    "n": "2.",
+    "id": "hook2",
+    "text": "Stop writing YouTube descriptions by hand.",
+    "tag": "Strongest"
+   },
+   {
+    "type": "li",
+    "n": "3.",
+    "text": "I connected YouTube to Runable in 30 seconds. Here's how."
+   },
+   {
+    "type": "p",
+    "text": "Going with **#2**: it names the chore in the first four words."
+   },
+   {
+    "type": "h",
+    "text": "Description"
+   },
+   {
+    "type": "p",
+    "id": "desc",
+    "text": "Stop writing YouTube descriptions by hand. In this video I connect YouTube to Runable in about 30 seconds: open Plugins, search YouTube, sign in with your channel and approve. Then one chat writes the SEO title, three hooks and this description."
+   },
+   {
+    "type": "p",
+    "text": "Comment YOUTUBE and I'll send you the full step-by-step guide."
+   }
+  ],
+  "workLabel": "Writing",
+  "doneLabel": "Done"
+ },
+ "cursor": [
+  {
+   "t": 11.530000000000001,
+   "x": 760,
+   "y": 560,
+   "o": 0
+  },
+  {
+   "t": 11.73,
+   "x": 760,
+   "y": 560
+  },
+  {
+   "t": 12.93,
+   "target": "nav:plugins",
+   "dx": -40
+  },
+  {
+   "t": 12.98,
+   "target": "nav:plugins",
+   "dx": -40,
+   "click": true
+  },
+  {
+   "t": 13.9,
+   "target": "pl:search",
+   "dx": -380
+  },
+  {
+   "t": 14.05,
+   "target": "pl:search",
+   "dx": -380,
+   "click": true
+  },
+  {
+   "t": 15.0,
+   "x": 900,
+   "y": 450
+  },
+  {
+   "t": 15.450000000000001,
+   "target": "pl:yt:plus"
+  },
+  {
+   "t": 15.57,
+   "target": "pl:yt:plus",
+   "click": true
+  },
+  {
+   "t": 16.870000000000005,
+   "target": "g:account",
+   "dx": -80
+  },
+  {
+   "t": 17.020000000000003,
+   "target": "g:account",
+   "dx": -80,
+   "click": true
+  },
+  {
+   "t": 18.17,
+   "target": "g:selectall"
+  },
+  {
+   "t": 18.32,
+   "target": "g:selectall",
+   "click": true
+  },
+  {
+   "t": 19.01,
+   "target": "g:continue"
+  },
+  {
+   "t": 19.16,
+   "target": "g:continue",
+   "click": true
+  },
+  {
+   "t": 20.41,
+   "x": 1010,
+   "y": 500
+  },
+  {
+   "t": 22.81,
+   "target": "nav:newtask",
+   "dx": -40
+  },
+  {
+   "t": 22.959999999999997,
+   "target": "nav:newtask",
+   "dx": -40,
+   "click": true
+  },
+  {
+   "t": 23.66,
+   "x": 1230,
+   "y": 760
+  },
+  {
+   "t": 23.86,
+   "x": 1180,
+   "y": 700
+  },
+  {
+   "t": 24.79,
+   "x": 820,
+   "y": 360
+  },
+  {
+   "t": 25.29,
+   "x": 840,
+   "y": 380
+  },
+  {
+   "t": 25.59,
+   "x": 860,
+   "y": 400,
+   "o": 0
+  },
+  {
+   "t": 37.22,
+   "x": 1060,
+   "y": 600,
+   "o": 0
+  },
+  {
+   "t": 37.42,
+   "x": 1060,
+   "y": 600
+  },
+  {
+   "t": 37.900000000000006,
+   "target": "home:send"
+  },
+  {
+   "t": 38.02,
+   "target": "home:send",
+   "click": true
+  },
+  {
+   "t": 38.42,
+   "x": 1100,
+   "y": 560,
+   "o": 0
+  }
+ ],
+ "camera": [
+  {
+   "t": 0,
+   "x": 850,
+   "y": 430,
+   "z": 1.88
+  },
+  {
+   "t": 6.95,
+   "x": 850,
+   "y": 450,
+   "z": 1.9
+  },
+  {
+   "t": 6.98,
+   "x": 850,
+   "y": 380,
+   "z": 2.0
+  },
+  {
+   "t": 11.58,
+   "x": 850,
+   "y": 390,
+   "z": 2.1
+  },
+  {
+   "t": 12.13,
+   "x": 365,
+   "y": 300,
+   "z": 2.0
+  },
+  {
+   "t": 13.08,
+   "x": 365,
+   "y": 300,
+   "z": 2.05
+  },
+  {
+   "t": 14.2,
+   "x": 640,
+   "y": 260,
+   "z": 2.0
+  },
+  {
+   "t": 14.9,
+   "x": 640,
+   "y": 330,
+   "z": 2.05
+  },
+  {
+   "t": 15.47,
+   "x": 660,
+   "y": 420,
+   "z": 2.1
+  },
+  {
+   "t": 16.22,
+   "x": 850,
+   "y": 405,
+   "z": 2.4
+  },
+  {
+   "t": 19.71,
+   "x": 850,
+   "y": 410,
+   "z": 2.45
+  },
+  {
+   "t": 20.11,
+   "x": 640,
+   "y": 430,
+   "z": 2.1
+  },
+  {
+   "t": 22.46,
+   "x": 560,
+   "y": 420,
+   "z": 2.0
+  },
+  {
+   "t": 23.11,
+   "x": 850,
+   "y": 560,
+   "z": 2.12
+  },
+  {
+   "t": 25.24,
+   "x": 850,
+   "y": 580,
+   "z": 2.12
+  },
+  {
+   "t": 39.83,
+   "x": 850,
+   "y": 600,
+   "z": 2.12
+  },
+  {
+   "t": 38.22,
+   "x": 850,
+   "y": 450,
+   "z": 1.88
+  },
+  {
+   "t": 48.72,
+   "x": 850,
+   "y": 460,
+   "z": 1.9
+  }
+ ],
+ "callouts": [
+  {
+   "t0": 12.18,
+   "t1": 13.08,
+   "target": "nav:plugins",
+   "color": "#ffe14a",
+   "stroke": 4,
+   "pad": 4
+  },
+  {
+   "t0": 15.200000000000001,
+   "t1": 15.620000000000001,
+   "target": "pl:yt:card",
+   "color": "#ffe14a",
+   "stroke": 4,
+   "pad": 5,
+   "radius": 20
+  },
+  {
+   "t0": 19.91,
+   "t1": 22.659999999999997,
+   "target": "pl:yt:plus",
+   "color": "#ffe14a",
+   "stroke": 4,
+   "pad": 8,
+   "radius": 18
+  },
+  {
+   "t0": 37.52,
+   "t1": 38.120000000000005,
+   "target": "home:send",
+   "color": "#ffe14a",
+   "stroke": 4,
+   "pad": 6,
+   "radius": 26
+  },
+  {
+   "t0": 40.279999999999994,
+   "t1": 46.62,
+   "target": "out:title",
+   "color": "#ffe14a",
+   "stroke": 4,
+   "pad": 8,
+   "radius": 12
+  },
+  {
+   "t0": 41.379999999999995,
+   "t1": 46.62,
+   "target": "out:hook2",
+   "color": "#ff0033",
+   "stroke": 4,
+   "pad": 8,
+   "radius": 12
+  }
+ ]
+}

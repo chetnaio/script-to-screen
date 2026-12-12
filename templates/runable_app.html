@@ -1,0 +1,360 @@
+<!doctype html><meta charset="utf-8">
+<!-- Runable web app (1440x900) recreated from runable.com, Dec 2026: home composer, plugins page,
+     Google sign-in popup (chooser real-based, consent recreated), chat with streamed reply.
+     Private data is replaced by scene fields (user name, history titles); no credit balance or email shown. -->
+<style>
+@font-face{font-family:IDG;src:url(assets/runable/IDGroteskRegular.woff2) format('woff2');font-weight:400}
+@font-face{font-family:IDG;src:url(assets/runable/IDGroteskMedium.woff2) format('woff2');font-weight:500}
+*{box-sizing:border-box;margin:0;padding:0}
+#app{position:absolute;inset:0;font-family:IDG,Inter,sans-serif;color:rgb(6,6,6);background:rgb(254,253,251);-webkit-font-smoothing:antialiased;overflow:hidden}
+.abs{position:absolute}
+.row{display:flex;align-items:center}
+.mut{color:rgb(107,90,80)}
+.ic{color:rgb(61,46,36);display:flex}
+/* sidebar */
+#sb{position:absolute;left:0;top:0;width:260px;height:900px;background:rgb(244,241,238)}
+.nv{position:absolute;left:8px;width:244px;height:36px;border-radius:10px;display:flex;align-items:center;gap:12px;padding-left:12px;font-size:15px;color:rgb(24,15,8)}
+.nv svg{width:16px;height:16px;color:rgb(61,46,36)}
+.nv.on{background:rgb(234,229,224)}
+.sec{position:absolute;left:20px;font-size:13px;color:rgb(107,90,80);display:flex;align-items:center;gap:4px}
+.sec svg{width:14px;height:14px}
+.hi{position:absolute;left:20px;width:224px;font-size:15px;color:rgb(24,15,8);white-space:nowrap;overflow:hidden;display:flex;align-items:center;gap:8px}
+.hi i{width:6px;height:6px;border-radius:50%;flex:none}
+.circ{position:absolute;width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,0,0,.06);display:flex;align-items:center;justify-content:center;color:rgb(61,46,36)}
+/* shared */
+.scr{position:absolute;left:260px;top:0;width:1180px;height:900px;background:rgb(254,253,251)}
+.pillb{position:absolute;height:32px;border-radius:999px;border:1px solid rgba(0,0,0,.06);display:flex;align-items:center;padding:0 12px;font-size:15px;color:rgb(24,15,8);background:rgb(254,253,251)}
+.btn32{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:rgb(61,46,36)}
+/* composer */
+.comp{position:relative;background:#fff;border:1px solid rgb(240,236,232);border-radius:16px;padding:12px 12px 8px;z-index:2}
+.ctext{font-size:16px;line-height:24px;color:rgb(6,6,6);white-space:pre-wrap;min-height:48px;padding:0 1px}
+.ctext.ph{color:rgb(107,90,80)}
+.crow{display:flex;align-items:center;height:32px;margin-top:10px;margin-left:-6px;margin-right:-4px}
+.send{width:32px;height:32px;border-radius:50%;background:rgb(24,15,8);color:#fff;display:flex;align-items:center;justify-content:center}
+.tray{margin:0 8px;height:34px;padding:2px 14px 0;background:rgb(244,241,238);border-radius:0 0 12px 12px;display:flex;align-items:center;gap:22px;font-size:15px;color:rgb(24,15,8)}
+.grp{background:rgb(247,245,242);border:1px solid rgba(0,0,0,.04);border-radius:16px;padding:14px 12px 12px;margin-top:12px}
+.grp h4{font-weight:400;font-size:15px;display:flex;justify-content:space-between;color:rgb(24,15,8);margin-bottom:14px}
+.cards{display:flex;gap:8px}
+.cat{flex:1;height:70px;border-radius:10px;border:1px solid rgb(238,234,229);background:rgb(250,248,246);padding:12px;display:flex;flex-direction:column;justify-content:space-between;font-size:15px;color:rgb(24,15,8)}
+.att{display:flex;align-items:center;gap:10px;width:248px;height:56px;border-radius:12px;border:1px solid rgb(238,234,229);background:rgb(250,248,246);padding:8px;margin-bottom:10px}
+.thumb{width:40px;height:40px;border-radius:8px;background:linear-gradient(135deg,#2b1d14,#5a2a1c);display:flex;align-items:center;justify-content:center;flex:none;position:relative;overflow:hidden}
+.att b{display:block;font-weight:500;font-size:14px;color:rgb(24,15,8);white-space:nowrap}
+.att span{font-size:12px;color:rgb(107,90,80)}
+/* plugins */
+.tabs3{position:absolute;left:72px;top:24px;display:flex;gap:24px;font-size:15px;color:rgb(107,90,80)}
+.tabs3 .on{color:rgb(6,6,6);position:relative}
+.tabs3 .on:after{content:'';position:absolute;left:0;right:0;top:31px;height:2px;background:rgb(24,15,8)}
+.pcard{position:absolute;width:335px;height:83px;border:1px solid rgba(0,0,0,.07);border-radius:16px;padding:12px;display:flex;align-items:center;gap:13px;background:rgb(254,253,251)}
+.pcard .pi{width:44px;height:44px;border-radius:12px;background:rgb(249,246,243);border:1px solid rgba(0,0,0,.05);display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
+.pcard .pi img{width:28px;height:28px;border-radius:5px}
+.pcard .pt{flex:1;min-width:0}
+.pcard .pt b{display:block;font-weight:500;font-size:14px;color:rgb(24,15,8);margin-bottom:3px}
+.pcard .pt span{display:block;font-size:12px;line-height:16.2px;color:rgb(107,90,80)}
+.pcard .pp{width:32px;height:32px;border-radius:8px;border:1px solid rgba(0,0,0,.07);display:flex;align-items:center;justify-content:center;color:rgb(61,46,36);flex:none;background:#fff}
+.h16{position:absolute;font-size:16px;color:rgb(24,15,8)}
+.okpill{height:26px;border-radius:999px;background:rgb(228,238,226);color:rgb(46,110,52);font-size:12.5px;display:flex;align-items:center;gap:5px;padding:0 11px;font-weight:500}
+.fp{height:36px;border-radius:999px;border:1px solid rgba(0,0,0,.07);display:flex;align-items:center;padding:0 12px;font-size:15px;color:rgb(61,46,36)}
+.fp.on{background:rgb(240,236,232);color:rgb(24,15,8)}
+.blur{filter:blur(4px)}
+/* google popup */
+#pop{position:absolute;left:602px;top:22px;width:497px;height:862px;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 24px 60px rgba(0,0,0,.28),0 0 0 1px rgba(0,0,0,.12);z-index:50;font-family:'Google Sans',Roboto,Arial,sans-serif;color:#1f1f1f}
+#pop .bar{height:30px;background:#e9e9eb;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:12px;color:#444;font-family:Roboto,Arial,sans-serif}
+#pop .tl{display:flex;gap:7px}#pop .tl i{width:11px;height:11px;border-radius:50%}
+#pop .url{flex:1;height:20px;border-radius:5px;background:#fff;display:flex;align-items:center;gap:6px;padding:0 8px;margin-right:40px;color:#333}
+#pop .gh{height:48px;display:flex;align-items:center;gap:10px;padding:0 16px;font-size:14px;color:#1f1f1f;border-bottom:1px solid #dadce0;font-family:Roboto,Arial,sans-serif}
+#pop .prog{position:absolute;left:0;right:0;top:78px;height:4px;overflow:hidden;opacity:0}
+#pop .prog i{position:absolute;top:0;height:4px;background:#0b57d0;width:40%}
+#pop .pane{position:absolute;left:0;right:0;top:79px;bottom:0;padding:24px 24px 0}
+#pop h1{font-weight:400;font-size:24px;line-height:32px;color:#1f1f1f}
+#pop .sub{font-size:16px;line-height:24px;color:#1f1f1f;margin-top:8px}
+#pop .sub a{color:#0b57d0;font-weight:500}
+#pop .acct{display:flex;align-items:center;gap:12px;height:61px;border-bottom:1px solid #e3e3e3;padding:0 8px;font-family:Roboto,Arial,sans-serif}
+#pop .av{width:28px;height:28px;border-radius:50%;background:#1a73e8;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+#pop .fine{font-size:14px;line-height:20px;color:#444746;font-family:Roboto,Arial,sans-serif}
+#pop .fine a{color:#0b57d0;font-weight:500}
+#pop .foot{position:absolute;left:24px;right:24px;bottom:18px;display:flex;font-size:12px;color:#444746;font-family:Roboto,Arial,sans-serif}
+#pop .cb{width:18px;height:18px;border-radius:2px;border:2px solid #444746;flex:none;display:flex;align-items:center;justify-content:center}
+#pop .cb.on{background:#0b57d0;border-color:#0b57d0}
+#pop .sc{display:flex;align-items:center;gap:14px;padding:11px 4px;border-bottom:1px solid #e3e3e3;font-size:14px;line-height:20px;font-family:Roboto,Arial,sans-serif;color:#1f1f1f}
+#pop .gbtn{height:40px;border-radius:20px;padding:0 24px;display:flex;align-items:center;font-size:14px;font-weight:500;font-family:'Google Sans',Roboto,Arial,sans-serif}
+/* toast */
+#toast{position:absolute;right:24px;bottom:24px;width:320px;height:54px;border-radius:12px;background:#fff;border:1px solid rgba(0,0,0,.08);box-shadow:0 8px 24px rgba(0,0,0,.10);display:flex;align-items:center;gap:10px;padding:0 16px;font-size:14px;color:rgb(24,15,8);z-index:60;opacity:0}
+/* chat */
+.ubub{background:rgb(245,241,238);border-radius:16px;padding:12px 16px;font-size:16px;line-height:24px;max-width:576px;white-space:pre-wrap;color:rgb(6,6,6)}
+.reply{font-size:16px;line-height:26px;color:rgb(6,6,6)}
+.reply .rh{font-weight:500;font-size:16px;margin:18px 0 6px}
+.reply .rh:first-child{margin-top:0}
+.reply p{margin:0 0 6px}
+.reply .li{display:flex;gap:10px;margin:0 0 6px}
+.reply .li em{font-style:normal;color:rgb(107,90,80);flex:none;width:18px}
+.reply .tag{display:inline-block;font-size:12px;line-height:20px;padding:0 8px;border-radius:999px;background:rgb(240,236,232);color:rgb(61,46,36);margin-left:6px;vertical-align:1px}
+.reply .cur{display:inline-block;width:8px;height:8px;border-radius:50%;background:rgb(24,15,8);margin-left:4px;vertical-align:1px}
+.shim{font-size:15px;background:linear-gradient(90deg,rgb(160,146,136) 0%,rgb(24,15,8) 50%,rgb(160,146,136) 100%);background-size:200% 100%;-webkit-background-clip:text;color:transparent}
+.caret{display:inline-block;width:1.5px;height:20px;background:rgb(24,15,8);vertical-align:-4px;margin-left:1px}
+</style>
+<script src="assets/runable/icons.js"></script>
+<script>
+window.DEVICE={w:1440,h:900,bg:'rgb(254,253,251)',radius:(window.SCENE&&window.SCENE.deviceRadius)||0};
+(function(){
+const I=window.RI, $=(s,r=document)=>r.querySelector(s);
+const esc=(s)=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const md=(s)=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b style="font-weight:500">$1</b>');
+let S, els={}, reply=[], replyTotal=0;
+const navs=[['newtask','New task'],['artifacts','Artifacts'],['scheduled','Scheduled'],['plugins','Plugins'],['notetaker','Notetaker'],['explore','Explore']];
+const NAVY=[56,92,129,166,203,240];
+
+function sidebar(){
+  const u=S.user||{};
+  let h=`<div id="sb"><div class="abs" style="left:20px;top:20px;color:rgb(24,15,8)">${I.logo(18)}</div>
+  <div class="abs ic" style="left:192px;top:20px">${I.search}</div><div class="abs ic" style="left:228px;top:20px">${I.sidebar}</div>`;
+  navs.forEach(([k,l],i)=>{h+=`<div class="nv" data-nav="${k}" data-a="nav:${k}" style="top:${NAVY[i]}px">${I[k]}<span>${l}</span></div>`});
+  h+=`<div class="sec" style="top:296px">Projects ${I.chev}</div><div class="abs" style="left:20px;top:325px;font-size:13px;color:rgb(107,90,80)">No projects yet</div>
+  <div class="sec" style="top:368px">History ${I.chev}</div>`;
+  (S.history||[]).slice(0,11).forEach((x,i)=>{const t=typeof x==='string'?{title:x}:x;
+    h+=`<div class="hi" style="top:${401+i*37.3}px">${t.dot?`<i style="background:${t.dot}"></i>`:''}<span>${esc(t.title)}</span></div>`});
+  h+=`<div class="abs" style="left:0;top:810px;width:260px;height:90px;background:linear-gradient(rgba(244,241,238,0),rgb(244,241,238) 40%)"></div>
+  <div class="abs row" style="left:4px;top:857px;height:36px;width:166px;border-radius:999px;border:1px solid rgba(0,0,0,.06);padding-left:8px;gap:8px;font-size:15px;color:rgb(24,15,8)">
+   <div style="width:26px;height:26px;border-radius:50%;background:${u.avatarBg||'#3b5bdb'};color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px">${esc(u.initial||'C')}</div>${esc(u.name||'Chetna Sharma')}</div>
+  <div class="circ" style="left:177px;top:858px">${I.bell}<i class="abs" style="right:5px;top:4px;width:7px;height:7px;border-radius:50%;background:#2e9e4f;border:1.5px solid rgb(244,241,238)"></i></div>
+  <div class="circ" style="left:216px;top:858px">${I.app}</div></div>`;
+  return h;
+}
+function topHome(){
+  return `<div class="pillb" style="left:16px;top:12px;font-size:15px">Get the app</div>
+  <div class="abs row" style="left:512px;top:12px;height:32px;border-radius:999px;background:rgb(238,234,230);padding:2px;font-size:15px">
+   <div class="row" style="height:28px;border-radius:999px;background:#fff;padding:0 12px;gap:6px;color:rgb(24,15,8);box-shadow:0 1px 2px rgba(0,0,0,.06)"><span class="ic">${I.artifacts}</span>Build</div>
+   <div class="row" style="height:28px;padding:0 12px;gap:6px;color:rgb(107,90,80)"><span class="ic" style="color:rgb(107,90,80)">${I.scheduled.replace('<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>')}</span>Grow</div></div>`;
+}
+const CATS=[['Code',[['Websites','#3b82f6','<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>'],['Apps','#8b5cf6','<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>']]],
+ ['Productivity',[['Slides','#e8a317','<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M8 21h8"/>'],['Report','#4f6bed','<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 15l3-3 3 2 4-5"/>'],['Sheets','#22a559','<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 10h8M8 14h8M12 10v8"/>'],['Workflows','#6d4bd8','<circle cx="6" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><path d="M6 7v10M18 7c0 6-12 4-12 10"/>']]],
+ ['Content Creation',[['Video','#e5484d','<rect x="2" y="5" width="15" height="14" rx="3"/><path d="M17 10l5-3v10l-5-3"/>'],['Image','#d23fc2','<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>'],['Audio','#f07a1d','<path d="M2 10v4M6 6v12M10 3v18M14 8v8M18 5v14M22 10v4"/>'],['Carousels','#1aa0d8','<rect x="7" y="4" width="10" height="16" rx="2"/><path d="M3 7v10M21 7v10"/>']]]];
+function home(){
+  let g='';
+  CATS.forEach(([n,cs])=>{g+=`<div class="grp"><h4>${n}<span class="ic">${I.chev}</span></h4><div class="cards">${cs.map(([l,c,p])=>`<div class="cat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>${l}</div>`).join('')}</div></div>`});
+  return `<div class="scr" id="home">${topHome()}
+  <div class="abs" style="left:0;width:1180px;top:238px;text-align:center;font-size:32px;font-weight:500;color:rgb(72,58,48);letter-spacing:-.2px">${esc(S.greeting||'Good evening')}</div>
+  <div class="abs" id="hstack" style="left:270px;top:311px;width:640px">
+   <div class="comp" id="hcomp" data-a="home:composer">
+    <div id="hatt" style="display:none"></div>
+    <div class="ctext" id="htext" data-a="home:text"></div>
+    <div class="crow"><div class="btn32 mut" data-a="home:plus" style="color:rgb(107,90,80)">${I.plus}</div>
+     <div class="row mut" style="gap:6px;height:32px;padding:0 8px;font-size:15px"><span class="ic" style="color:rgb(107,90,80)">${I.agent}</span>Agent<span class="ic" style="color:rgb(107,90,80)">${I.chev}</span></div>
+     <div style="flex:1"></div><div class="row mut" style="gap:6px;font-size:15px;margin-right:14px">${esc(S.model||'Fable 5.2')}<span class="ic" style="color:rgb(107,90,80)">${I.chev}</span></div>
+     <div class="send" id="hsend" data-a="home:send">${I.arrow.replace('stroke="currentColor"','stroke="#fff"')}</div></div>
+    <div id="hdrop" class="abs" style="inset:-1px;border-radius:16px;border:1.5px dashed rgba(24,15,8,.35);background:rgba(249,246,243,.85);display:flex;align-items:center;justify-content:center;font-size:15px;color:rgb(61,46,36);opacity:0">Drop files to attach</div>
+   </div>
+   <div class="tray"><span class="row" style="gap:8px"><span class="ic">${I.folder}</span>Choose project</span>
+    <span class="row" style="gap:8px"><span class="row" style="gap:5px"><b style="color:#ea4335;font:700 14px Arial">M</b><span style="width:13px;height:13px;border-radius:3px;background:#4285f4;color:#fff;font:700 7px Arial;display:flex;align-items:center;justify-content:center">31</span><svg width="15" height="13" viewBox="0 0 15 13"><path d="M5 0h5l5 8.5h-5z" fill="#fbbc04"/><path d="M0 8.5L5 0l2.5 4.3L5 8.5z" fill="#0f9d58" transform="translate(0 0)"/><path d="M2.5 13L5 8.5h10L12.5 13z" fill="#4285f4"/></svg></span>Plugins</span></div>
+   <div id="hgroups">${g}</div>
+  </div></div>`;
+}
+function pcard(x,y,p){
+  const icon=p.svg?p.svg:`<img src="${p.img}">`;
+  return `<div class="pcard" ${p.id?`data-a="pl:${p.id}:card" id="pc_${p.id}"`:''} style="left:${x-260}px;top:${y}px"><div class="pi">${icon}</div><div class="pt"><b>${esc(p.t)}</b><span>${esc(p.d)}</span></div>
+   <div class="pp" ${p.id?`data-a="pl:${p.id}:plus" id="pp_${p.id}"`:''}>${I.plus}</div></div>`;
+}
+const A='assets/runable/';
+const SOCIAL=[{t:'LinkedIn',d:'Post updates and track engagement',img:A+'linkedin.png'},{t:'YouTube',d:'Upload videos, read metrics and answer comments',svg:I.youtube(26),id:'yt0'},{t:'Typefully',d:'Schedule posts to X, LinkedIn, Bluesky and Threads',img:A+'typefully.jpg'},
+ {t:'Instagram',d:'Post, read metrics and answer comments',svg:I.instagram(24)},{t:'Facebook',d:'Post to Pages and answer comments',svg:I.facebook(24)},{t:'X / Twitter',d:'Post threads and reply to mentions',svg:I.x(22)}];
+const COMM=[{t:'Stripe',d:'Manage Stripe payments, customers, subscriptions, and invoices.',img:A+'stripe.svg'},{t:'Shopify',d:'Manage products, inventory, orders, customers, discounts and content.',svg:'<svg width="24" height="24" viewBox="0 0 24 24"><path fill="#95BF47" d="M15.3 2.5l-1.1.3c-.4-1.1-1-1.8-1.9-1.8C11 1 10 2.6 9.6 4.2L8 4.7C7.5 4.9 7.5 4.9 7.4 5.4L5.8 18.6 17 20.7l3.2-.8S16.4 2.9 16.3 2.6c0-.1-.6-.2-1-.1z"/><path fill="#5E8E3E" d="M17 20.7l3.2-.8S16.4 2.9 16.3 2.6l-1-.1z"/></svg>'},{t:'Square',d:'Manage payments, orders and customers',img:A+'square.png'}];
+function picon(k,n){if(!k)return I.youtube(n);if(I[k])return typeof I[k]==='function'?I[k](n):I[k];return `<img src="${k}">`}
+// search results after typing: S.plugins.results [{t,d,icon,id}], default YouTube + YouTube Analytics
+function RES(){return ((S.plugins&&S.plugins.results)||[{t:'YouTube',d:'Upload videos, read metrics and answer comments',icon:'youtube',id:'yt'},{t:'YouTube Analytics',d:'Read channel and video analytics reports',icon:'youtube'}]).map(r=>({t:r.t,d:r.d,id:r.id,svg:picon(r.icon,26)}))}
+function plugins(){
+  const at='<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="atg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f43f5e"/><stop offset=".5" stop-color="#a855f7"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs><circle cx="12" cy="12" r="4" stroke="url(#atg)" stroke-width="2.4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" stroke="url(#atg)" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  let disc=`<div id="disc"><div class="abs row" style="left:72px;top:221px;gap:8px"><div class="fp on">Discover</div><div class="fp">Connected</div><div class="fp">Included with Runable</div></div>
+   <div class="abs fp row" style="left:969px;top:221px;gap:8px;color:rgb(24,15,8)">All Categories <span class="ic">${I.chev}</span></div>
+   <div class="h16" style="left:72px;top:291px">Workspaces</div>
+   <div class="abs" style="left:72px;top:321px;width:510px;height:142px;border:1px solid rgba(0,0,0,.07);border-radius:16px;padding:16px">
+    <div class="pi" style="width:44px;height:44px;border-radius:12px;background:#fff;border:1px solid rgba(0,0,0,.07);display:flex;align-items:center;justify-content:center">${I.google(20)}</div>
+    <div class="abs okpill" style="right:16px;top:25px">All connected</div>
+    <div style="font-size:17px;margin-top:26px;color:rgb(24,15,8)">Google Workspace</div><div class="blur" style="font-size:15px;color:rgb(107,90,80);margin-top:6px">name@workspace.com</div></div>
+   <div class="abs" style="left:598px;top:321px;width:510px;height:142px;border:1px solid rgba(0,0,0,.07);border-radius:16px;padding:16px">
+    <div style="width:44px;height:44px;border-radius:12px;background:#fff;border:1px solid rgba(0,0,0,.07);display:flex;align-items:center;justify-content:center">${I.microsoft(18)}</div>
+    <div class="abs fp" style="right:16px;top:20px;height:34px;color:rgb(24,15,8);background:#fff">Connect</div>
+    <div style="font-size:17px;margin-top:26px;color:rgb(24,15,8)">Microsoft</div><div style="font-size:15px;color:rgb(107,90,80);margin-top:6px">Connect once — Outlook, Calendar, OneDrive and Excel.</div></div>
+   <div class="h16" style="left:72px;top:499px">Social</div><div class="abs mut" style="left:983px;top:501px;font-size:14px">View all</div>`;
+  SOCIAL.forEach((p,i)=>{disc+=pcard(332+(i%3)*351,531+Math.floor(i/3)*99,p)});
+  disc+=`<div class="h16" style="left:72px;top:749px">Commerce &amp; payments</div>`;
+  COMM.forEach((p,i)=>{disc+=pcard(332+i*351,781,p)});
+  disc+='</div>';
+  const res=`<div id="res" style="display:none"><div class="h16" style="left:72px;top:221px">Included with Runable</div>
+   ${pcard(332,251,{t:'Social Data',d:'Look up public profiles, posts and trends across social networks',svg:at})}
+   <div class="h16" style="left:72px;top:368px">All plugins</div>
+   ${RES().map((r,i)=>pcard(332+i*351,398,r)).join('')}</div>`;
+  return `<div class="scr" id="plug"><div class="tabs3"><span class="on">Plugins</span><span>Workflows</span><span>Skills</span></div>
+   <div class="abs" style="left:72px;top:93px;font-size:22px;font-weight:500;color:rgb(24,15,8)">Plugins</div>
+   <div class="abs" style="left:72px;top:126px;font-size:15px;color:rgb(61,46,36)">Connect your apps to use them with Runable.</div>
+   <div class="abs" style="left:950px;top:92px;height:36px;width:158px;border-radius:12px;background:rgb(24,15,8);color:rgb(254,253,251);font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:center">Add Custom Plugin</div>
+   <div class="abs row" id="psearch" data-a="pl:search" style="left:72px;top:161px;width:1036px;height:36px;border-radius:10px;background:rgb(245,242,239);border:1px solid rgba(0,0,0,.06);padding:0 14px;gap:10px;font-size:15px"><span class="ic" style="color:rgb(107,90,80)">${I.search}</span><span id="pq" class="mut">Search</span></div>
+   ${disc}${res}</div>`;
+}
+function popup(){
+  const em='<div style="width:40px;height:40px;border-radius:10px;border:1px solid #dadce0;display:flex;align-items:center;justify-content:center;font-size:20px">🔗</div>';
+  const app=esc(S.oauthApp||'Social Media Connector');
+  const acc=S.account||(S.google&&S.google.account)||{};
+  const chooser=`<div class="pane" id="gch"><div style="margin-bottom:18px">${em}</div><h1>Choose an account</h1><div class="sub">to continue to <a>${app}</a></div>
+   <div style="margin-top:26px;border-top:1px solid #e3e3e3"><div class="acct" data-a="g:account" id="gacct"><div class="av" style="background:${acc.bg||'#1a73e8'}">${esc(acc.initial||'C')}</div><div style="flex:1"><div style="font-size:14px;font-weight:500;color:#1f1f1f">${esc(acc.name||'Chetna Sharma')}</div><div class="blur" style="font-size:12px;color:#444746">${esc(acc.email||'name@channel.com')}</div></div></div>
+   <div class="acct"><div style="width:28px;height:28px;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="#444746" d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></div><div style="font-size:14px;font-weight:500;color:#1f1f1f">Use another account</div></div></div>
+   <div class="fine" style="margin-top:28px">Before using this app, you can review ${app}’s <a>Privacy Policy</a> and <a>Terms of Service</a>.</div></div>`;
+  const scopes=(S.google&&S.google.scopes)||['Manage your YouTube account','See, edit and permanently delete your YouTube videos, ratings, comments and captions','Manage your YouTube videos','View your YouTube account','View monetary and non-monetary YouTube Analytics reports for your YouTube content'];
+  const consent=`<div class="pane" id="gco" style="display:none;padding-top:20px"><div style="margin-bottom:14px">${em}</div><h1 style="font-size:22px;line-height:29px">${app} wants access to your Google Account</h1>
+   <div class="row" style="margin-top:12px;height:30px;border:1px solid #c4c7c5;border-radius:15px;padding:0 10px 0 3px;gap:8px;display:inline-flex"><div class="av" style="width:22px;height:22px;font-size:11px;background:${acc.bg||'#1a73e8'}">${esc(acc.initial||'C')}</div><span class="blur" style="font-size:13px;color:#1f1f1f">${esc(acc.email||'name@channel.com')}</span></div>
+   <div class="row" style="margin-top:16px;justify-content:space-between;font-family:Roboto,Arial;font-size:14px"><span style="color:#1f1f1f;font-weight:500">Select what ${app} can access</span></div>
+   <div class="row" style="justify-content:flex-end;gap:14px;padding:10px 4px;border-bottom:1px solid #e3e3e3;font-size:14px;font-family:Roboto,Arial"><span style="color:#1f1f1f">Select all</span><div class="cb" id="gall" data-a="g:selectall"></div></div>
+   ${scopes.map((s,i)=>`<div class="sc"><span style="flex:none">${picon((S.google&&S.google.scopeIcon)||'youtube',20)}</span><span style="flex:1">${esc(s)}</span><div class="cb gs"></div></div>`).join('')}
+   <div class="fine" style="margin-top:14px;font-size:13px;line-height:19px"><b style="color:#1f1f1f;font-weight:500">Make sure you trust ${app}</b><br>You may be sharing sensitive info with this site or app. You can always see or remove access in your <a>Google Account</a>.</div>
+   <div class="row" style="justify-content:flex-end;gap:8px;margin-top:16px"><div class="gbtn" style="color:#0b57d0">Cancel</div><div class="gbtn" id="gcont" data-a="g:continue" style="background:#0b57d0;color:#fff">Continue</div></div></div>`;
+  return `<div id="pop" style="display:none"><div class="bar"><div class="tl"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+   <div class="url"><svg width="10" height="10" viewBox="0 0 24 24"><path fill="#555" d="M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9z"/></svg>accounts.google.com</div></div>
+   <div class="gh">${I.google(18)}Sign in with Google</div><div class="prog" id="gprog"><i></i></div>
+   ${chooser}${consent}
+   <div class="foot"><span>English (United Kingdom) ▾</span><span style="flex:1"></span><span style="margin-left:24px">Help</span><span style="margin-left:24px">Privacy</span><span style="margin-left:24px">Terms</span></div></div>`;
+}
+function chat(){
+  const c=S.chat||{};
+  reply=(c.reply||[]).map(b=>({...b,len:(b.text||'').length}));
+  replyTotal=reply.reduce((a,b)=>a+b.len,0);
+  return `<div class="scr" id="chat">
+   <div class="abs row" style="left:16px;top:12px;height:32px;gap:10px;font-size:15px;color:rgb(24,15,8)"><span>${esc(c.title||'New chat')}</span><span class="ic" style="color:rgb(107,90,80)">${I.chev}</span></div>
+   <div class="abs row" style="right:16px;top:12px;gap:6px"><div class="btn32">${I.ctx}</div><div class="row" style="height:32px;border:.5px solid rgba(0,0,0,.12);border-radius:12px;padding:0 12px;gap:6px;font-size:14px;color:rgb(24,15,8)"><span class="ic">${I.share}</span>Share</div><div class="btn32">${I.dots}</div></div>
+   <div class="abs" style="left:0;top:56px;width:1180px;height:700px;overflow:hidden"><div id="cin" style="position:relative;left:230px;width:720px;padding-top:28px">
+    <div style="display:flex;flex-direction:column;align-items:flex-end" data-a="chat:user" id="cuser">
+     ${c.attach?`<div class="att" style="margin-bottom:8px"><div class="thumb">${I.youtube(18).replace('#FF0000','rgba(255,255,255,.92)').replace('fill="#fff"','fill="#5a2a1c"')}</div><div><b>${esc(c.attach.name)}</b><span>${esc(c.attach.meta||'Video')}</span></div></div>`:''}
+     <div class="ubub">${esc(c.user||'')}</div></div>
+    <div style="margin-top:28px" id="cbot"><div class="row" style="gap:10px;margin-bottom:12px;color:rgb(24,15,8)">${I.logo(18)}<span class="shim" id="cthink">Thinking</span></div>
+     <div class="reply" id="crep" data-a="out:reply"></div>
+     <div class="row" id="cact" style="gap:4px;margin-top:10px;opacity:0"><div class="btn32">${I.copy}</div><div class="row mut" style="font-size:14px;gap:4px;padding:0 6px">Thoughts ${I.chev}</div></div>
+     <div style="height:40px"></div></div>
+   </div></div>
+   <div class="abs" style="left:0;top:740px;width:1180px;height:30px;background:linear-gradient(rgba(254,253,251,0),rgb(254,253,251))"></div>
+   <div class="abs comp" style="left:230px;top:770px;width:720px;padding-bottom:8px"><div class="ctext ph" style="min-height:24px">Ask a follow-up</div>
+    <div class="crow" style="margin-top:8px"><div class="btn32" style="color:rgb(107,90,80)">${I.plus}</div><div class="row mut" style="gap:6px;height:32px;padding:0 8px;font-size:15px"><span class="ic" style="color:rgb(107,90,80)">${I.agent}</span>Agent<span class="ic" style="color:rgb(107,90,80)">${I.chev}</span></div><div style="flex:1"></div>
+     <div class="row mut" style="gap:6px;font-size:15px;margin-right:14px">${esc(S.model||'Fable 5.2')}<span class="ic" style="color:rgb(107,90,80)">${I.chev}</span></div><div class="send" id="csend" style="background:rgb(24,15,8)"><i id="cstop" style="width:10px;height:10px;border-radius:2px;background:#fff"></i></div></div></div>
+  </div>`;
+}
+function attHTML(a){return `<div class="att"><div class="thumb" style="background:linear-gradient(135deg,#2b1d14,#5a2a1c)">${I.youtube(18).replace('#FF0000','rgba(255,255,255,.92)').replace('fill="#fff"','fill="#5a2a1c"')}<svg class="abs" id="aring" width="40" height="40" viewBox="0 0 40 40" style="left:0;top:0"><circle cx="20" cy="20" r="13" fill="rgba(0,0,0,.45)"/><circle id="aarc" cx="20" cy="20" r="9" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="56.5" stroke-dashoffset="56.5" transform="rotate(-90 20 20)"/></svg></div><div><b>${esc(a.name)}</b><span>${esc(a.meta||'Video')}</span></div></div>`}
+
+// which screen is on at time t
+function screenAt(t){let s=S.screens[0];for(const x of S.screens)if(t>=x.t)s=x;return s}
+// position of an element in device px, ignoring camera; subtracts chat scroll
+function pos(el){let x=0,y=0,e=el;while(e&&e.id!=='app'){x+=e.offsetLeft;y+=e.offsetTop;if(e.id==='cin')y-=els.scroll||0;e=e.offsetParent}return {x,y,w:el.offsetWidth,h:el.offsetHeight}}
+
+window.TEMPLATE={
+ build(root,H){
+  S=H.S; root.innerHTML='';
+  const app=document.createElement('div');app.id='app';root.appendChild(app);
+  app.innerHTML=sidebar()+home()+plugins()+chat()+popup()+`<div id="toast"><span style="width:20px;height:20px;border-radius:50%;background:rgb(46,158,79);color:#fff;display:flex;align-items:center;justify-content:center">${I.check.replace('width="16" height="16"','width="12" height="12"')}</span><span id="ttext">${esc((S.toast&&S.toast.text)||'YouTube connected')}</span></div>`;
+  const ghost=document.createElement('div');ghost.id='ghost';ghost.style.cssText='position:absolute;z-index:9990;opacity:0;pointer-events:none;transform-origin:0 0';
+  if(S.home&&S.home.attach)ghost.innerHTML=attHTML(S.home.attach).replace('id="aring"','style="display:none"');
+  ghost.firstChild&&(ghost.firstChild.style.boxShadow='0 12px 30px rgba(0,0,0,.18)');
+  app.appendChild(ghost);
+  if(S.home&&S.home.attach)$('#hatt').innerHTML=attHTML(S.home.attach);
+  Object.assign(els,{home:$('#home'),plug:$('#plug'),chat:$('#chat'),pop:$('#pop'),toast:$('#toast'),ghost});
+ },
+ render(t,H){
+  const {clamp,prog,easeOut,easeInOut,typed}=H;
+  const sc=screenAt(t), s=sc.s;
+  els.home.style.display=s==='home'?'':'none';els.plug.style.display=s==='plugins'?'':'none';els.chat.style.display=s==='chat'?'':'none';
+  document.querySelectorAll('.nv').forEach(n=>n.classList.toggle('on',(s==='plugins'&&n.dataset.nav==='plugins')||(s==='home'&&n.dataset.nav==='newtask')));
+  // HOME
+  const hm=S.home||{};
+  if(s==='home'){
+    const fresh=t>=(hm.after||0)&&sc.t>=(hm.after||0);
+    let txt='',started=false,active=false;
+    if(fresh)for(const ty of hm.typing||[]){if(t>=ty.at){started=true;const v=typed(ty.text,t,ty.at,ty.cps||18);txt+=(txt?'\n':'')+v;if(v.length<ty.text.length)active=true}}
+    if(fresh&&hm.send_at&&t>=hm.send_at){txt='';started=false}
+    const te=$('#htext');
+    if(started){te.className='ctext';te.innerHTML=esc(txt)+((active||Math.floor(t*2)%2===0)?'<span class="caret"></span>':'')}
+    else{te.className='ctext ph';te.textContent=sc.placeholder!=null?sc.placeholder:(S.placeholder||'')}
+    const a=hm.attach, ha=$('#hatt');
+    const showAtt=fresh&&a&&t>=a.drop&&!(hm.send_at&&t>=hm.send_at);
+    ha.style.display=showAtt?'':'none';
+    if(showAtt){const k=prog(t,a.drop,a.upload||0.7);const arc=$('#aarc');arc.setAttribute('stroke-dashoffset',56.5*(1-k));$('#aring').style.opacity=k>=1?0:1;ha.style.opacity=easeOut(prog(t,a.drop,.15))}
+    const dragging=fresh&&a&&t>=a.drag0&&t<a.drop;
+    $('#hdrop').style.opacity=dragging?clamp((t-(a.drop-0.55))/0.2):0;
+    if(dragging&&S.cursor&&S.cursor.length){const p=H.keys(S.cursor,t,['x','y']);els.ghost.style.opacity=clamp((t-a.drag0)/.15)*0.96;els.ghost.style.transform=`translate(${p.x+14}px,${p.y+16}px) rotate(-3deg) scale(.9)`}else els.ghost.style.opacity=0;
+    $('#hsend').style.opacity=started?1:0.35;
+  } else els.ghost.style.opacity=0;
+  // PLUGINS
+  const pl=S.plugins||{};
+  if(s==='plugins'){
+    const q=pl.search?typed(pl.search.text,t,pl.search.at,pl.search.cps||14):'';
+    const pq=$('#pq');pq.className=q?'':'mut';pq.innerHTML=q?esc(q)+'<span class="caret" style="height:18px"></span>':'Search';
+    const filtered=pl.search&&q.length>=Math.min(3,pl.search.text.length)&&t>=pl.search.at+0.05;
+    $('#disc').style.display=filtered?'none':'';$('#res').style.display=filtered?'':'none';
+    const TID=(S.plugins&&S.plugins.target)||(RES().find(r=>r.id)||{}).id||'yt';const pp=$('#pp_'+TID),card=$('#pc_'+TID);
+    const hover=pl.hover_at&&t>=pl.hover_at;
+    card.style.background=hover?'rgb(249,246,243)':'';
+    if(pl.connected_at&&t>=pl.connected_at){pp.style.cssText='width:auto;border:none;background:none';pp.innerHTML=`<div class="okpill" style="transform:scale(${0.8+0.2*easeOut(prog(t,pl.connected_at,.25))})">${I.check.replace('width="16" height="16"','width="12" height="12"')}Connected</div>`}
+    else if(pl.plus_at&&t>=pl.plus_at){pp.style.cssText='';const r=(t-pl.plus_at)*720;pp.innerHTML=`<svg width="16" height="16" viewBox="0 0 16 16" style="transform:rotate(${r}deg)"><circle cx="8" cy="8" r="6" fill="none" stroke="rgb(61,46,36)" stroke-width="1.6" stroke-dasharray="26 12" stroke-linecap="round"/></svg>`}
+    else{pp.style.cssText='';pp.innerHTML=I.plus}
+  }
+  // POPUP
+  const g=S.google||{};
+  const popOn=g.open_at&&t>=g.open_at&&t<g.close_at;
+  els.pop.style.display=popOn?'':'none';
+  if(popOn){
+    const k=easeOut(prog(t,g.open_at,.25)),ko=1-prog(t,g.close_at-.15,.15);
+    els.pop.style.opacity=Math.min(k,ko);els.pop.style.transform=`translateY(${(1-k)*16}px) scale(${0.97+0.03*k})`;
+    const onConsent=t>=g.consent_at;
+    $('#gch').style.display=onConsent?'none':'';$('#gco').style.display=onConsent?'':'none';
+    const loading=(t>=g.account_at&&t<g.consent_at)||(t>=g.continue_at);
+    const pr=$('#gprog');pr.style.opacity=loading?1:0;
+    if(loading){const ph=((t*1.6)%1);const bar=pr.firstChild;bar.style.left=(-40+ph*140)+'%'}
+    $('#gch').style.opacity=(t>=g.account_at&&!onConsent)?0.55:1;
+    $('#gacct').style.background=(t>=g.account_at-0.25&&!onConsent)?'#f1f3f4':'';
+    const all=g.selectall_at&&t>=g.selectall_at;
+    const ck='<svg width="12" height="12" viewBox="0 0 24 24"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z" fill="#fff"/></svg>';
+    document.querySelectorAll('#gco .cb').forEach((c,i)=>{const on=all&&t>=g.selectall_at+(i?0.04*i:0);c.className='cb'+(c.id?'':' gs')+(on?' on':'');c.innerHTML=on?ck:''});
+    $('#gco').style.opacity=t>=g.continue_at?0.55:1;
+  }
+  // TOAST
+  const ts=S.toast;
+  if(ts){const on=t>=ts.t0&&t<ts.t1;els.toast.style.opacity=on?Math.min(easeOut(prog(t,ts.t0,.25)),1-prog(t,ts.t1-.25,.25)):0;els.toast.style.transform=`translateY(${(1-easeOut(prog(t,ts.t0,.3)))*20}px)`}
+  // CHAT
+  if(s==='chat'){
+    const c=S.chat||{}, tc=sc.freeze!=null?sc.freeze:t;
+    const th=$('#cthink');
+    const streaming=tc>=c.stream[0]&&tc<c.stream[1];
+    const done=tc>=c.stream[1];
+    th.textContent=done?(c.doneLabel||'Done'):(tc>=c.stream[0]?(c.workLabel||'Writing'):'Thinking');
+    th.className=done?'mut':'shim';th.style.fontSize='15px';
+    th.style.backgroundPosition=`${(-tc*120)%200}% 0`;
+    const n=Math.floor(clamp((tc-c.stream[0])/(c.stream[1]-c.stream[0]))*replyTotal);
+    let left=n,h='';
+    for(const b of reply){if(left<=0)break;const part=b.text.slice(0,left);left-=b.len;const cur=(left<0&&streaming)?'<span class="cur"></span>':'';
+      const id=b.id?` data-a="out:${b.id}"`:'';
+      const tag=b.tag&&left>=0?`<span class="tag">${esc(b.tag)}</span>`:'';
+      if(b.type==='h')h+=`<div class="rh"><span${id}>${md(part)}${cur}</span></div>`;
+      else if(b.type==='li')h+=`<div class="li"><em>${esc(b.n||'•')}</em><span${id}>${md(part)}${tag}${cur}</span></div>`;
+      else h+=`<p><span${id}>${md(part)}${tag}${cur}</span></p>`}
+    $('#crep').innerHTML=h;
+    $('#cact').style.opacity=done?1:0;
+    $('#csend').innerHTML=done?I.arrow.replace('stroke="currentColor"','stroke="#fff"'):'<i style="width:10px;height:10px;border-radius:2px;background:#fff"></i>';
+    $('#csend').style.opacity=done?0.35:1;
+    // scroll: keep the newest line in view, then optional scripted scroll keys
+    const cin=$('#cin'),view=700-24;const need=Math.max(0,cin.offsetHeight-view);
+    let sy=need; if(c.scroll){const k=H.keys(c.scroll,tc,['y']);if(k)sy=Math.min(need,k.y)}
+    els.scroll=sy;cin.style.transform=`translateY(${-sy}px)`;
+  } else els.scroll=0;
+ },
+ anchor(name,t,H){
+  this.render(t,H);
+  const el=document.querySelector(`[data-a="${name}"]`);if(!el||!el.offsetParent&&el.id!=='app')return null;
+  const p=pos(el);return {x:p.x+p.w/2,y:p.y+p.h/2,w:p.w,h:p.h};
+ },
+ cues(H){
+  const o=[],pl=S.plugins||{},g=S.google||{},hm=S.home||{},c=S.chat||{};
+  if(pl.search)o.push({t:pl.search.at,type:'typing_start',note:'search'});
+  if(pl.connected_at)o.push({t:pl.connected_at,type:'success',note:'Connected'});
+  if(g.open_at)o.push({t:g.open_at,type:'whoosh',note:'Google popup'});
+  if(hm.attach)o.push({t:hm.attach.drop,type:'drop',note:'file attached'});
+  for(const ty of hm.typing||[])o.push({t:ty.at,type:'typing_start'});
+  if(c.stream)o.push({t:c.stream[0],type:'stream_start'});
+  return o;
+ }
+};
+})();
+</script>
+<script src="core.js"></script>

@@ -1,0 +1,72 @@
+<!doctype html><meta charset="utf-8">
+<style>
+*{box-sizing:border-box}body{font-family:Montserrat,Inter,Arial,sans-serif}.abs{position:absolute}
+.chip{position:absolute;left:60px;top:150px;height:96px;display:flex;align-items:center;gap:22px;padding:0 40px 0 18px;border-radius:48px;background:#fff;color:#111;font-weight:800;font-size:44px;box-shadow:0 10px 30px rgba(0,0,0,.35);transform-origin:0 50%;white-space:nowrap}
+.chip .n{width:64px;height:64px;border-radius:50%;background:#ff0033;color:#fff;font-size:36px;display:flex;align-items:center;justify-content:center}
+.pc{position:absolute;left:60px;right:60px;bottom:330px;background:#fff;border-radius:34px;padding:36px 42px;box-shadow:0 18px 50px rgba(0,0,0,.45);color:#111;transform-origin:50% 100%}
+.pc .hd{font-size:26px;font-weight:800;letter-spacing:3px;color:#ff0033;margin-bottom:18px}
+.pc .ln{font-family:Inter,Arial;font-size:38px;line-height:52px;font-weight:600;margin-bottom:14px;white-space:pre-wrap}
+.pc .ln .k{display:inline-block;min-width:44px;color:#999;font-weight:800}
+.slot{position:absolute;border:4px dashed rgba(255,255,255,.35);border-radius:28px;background:repeating-linear-gradient(135deg,#1b1b22 0 30px,#202029 30px 60px)}
+.slot b{position:absolute;left:40px;top:40px;right:40px;font-size:40px;line-height:52px;color:#ffe14a;font-weight:800}
+.slot span{position:absolute;left:40px;top:150px;right:40px;font-family:Inter;font-size:30px;line-height:42px;color:#cfcfd8}
+.vo{position:absolute;left:60px;right:60px;bottom:110px;text-align:center;font-family:Inter;font-size:30px;line-height:40px;color:#fff;background:rgba(0,0,0,.55);padding:14px 20px;border-radius:14px}
+.ring{position:absolute;border:7px solid #ffe14a;border-radius:22px;box-shadow:0 0 0 9999px rgba(0,0,0,.0)}
+.ring i{position:absolute;left:0;top:-70px;white-space:nowrap;background:#ffe14a;color:#111;font-style:normal;font-weight:800;font-size:32px;padding:6px 18px;border-radius:12px}
+.blur{position:absolute;border-radius:14px;backdrop-filter:blur(18px);background:rgba(120,120,130,.55)}
+</style>
+<script>
+window.DEVICE={w:1080,h:1920,bg:'transparent'};
+(function(){
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+let E={};
+const SLOT={x:0,y:300,w:1080,h:1220};
+window.TEMPLATE={
+ build(root,H){
+  const S=H.S;
+  let h='';
+  if(!S.alpha){h+=`<div id="slots"></div>`;}
+  h+=`<div id="rings"></div><div id="blurs"></div><div id="chip" class="chip" style="opacity:0"><div class="n"></div><div class="tx"></div></div>
+   <div id="hook" class="abs" style="left:60px;right:60px;top:120px;text-align:center;white-space:pre-line;font-weight:900;font-size:92px;line-height:100px;color:#fff;text-shadow:0 6px 0 #000,0 0 30px rgba(0,0,0,.6);opacity:0"></div>
+   <div id="pc" class="pc" style="opacity:0"><div class="hd">TYPE THIS</div><div id="lns"></div></div>
+   <div id="cta" class="abs" style="left:0;top:0;width:1080px;height:1920px;opacity:0"></div>`;
+  if(!S.alpha)h+=`<div id="vo" class="vo"></div>`;
+  root.innerHTML=h;
+  const q=id=>root.querySelector('#'+id);
+  Object.assign(E,{chip:q('chip'),hook:q('hook'),pc:q('pc'),lns:q('lns'),cta:q('cta'),vo:q('vo'),slots:q('slots'),rings:q('rings'),blurs:q('blurs')});
+  if(E.slots)E.slotEls=(S.slots||[]).map(s=>{const d=document.createElement('div');d.className='slot';const r=s.rect||SLOT;Object.assign(d.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});d.innerHTML=`<b>REAL RECORDING: ${esc(s.label)}</b><span>${esc(s.sub||'')}</span>`;E.slots.appendChild(d);return d;});
+  E.ringEls=(S.rings||[]).map(r=>{const d=document.createElement('div');d.className='ring';Object.assign(d.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});d.innerHTML=r.label?`<i>${esc(r.label)}</i>`:'';E.rings.appendChild(d);return d;});
+  E.blurEls=(S.blurs||[]).map(r=>{const d=document.createElement('div');d.className='blur';Object.assign(d.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});E.blurs.appendChild(d);return d;});
+  const c=S.cta||{};
+  E.cta.innerHTML=`<div class="abs" style="inset:0;background:rgba(0,0,0,.55)"></div>
+   <div id="ctab" class="abs" style="left:90px;right:90px;top:690px;background:#fff;border-radius:40px;padding:50px 50px 60px;box-shadow:0 20px 60px rgba(0,0,0,.5);transform-origin:50% 100%">
+    <div style="display:flex;align-items:center;gap:22px;margin-bottom:26px"><div style="width:76px;height:76px;border-radius:50%;background:#7c3aed;color:#fff;font-size:38px;font-weight:800;display:flex;align-items:center;justify-content:center">${esc((c.avatar||'C'))}</div><div style="font-family:Inter;font-size:32px;color:#555">${esc(c.handle||'Add a comment...')}</div></div>
+    <div style="font-size:46px;font-weight:800;color:#111">Comment</div>
+    <div id="ctaw" style="font-size:150px;line-height:160px;font-weight:900;color:#ff0033;letter-spacing:2px">${esc(c.word||'YOUTUBE')}</div>
+    <div style="font-family:Inter;font-size:36px;color:#333;margin-top:14px">${esc(c.sub||'')}</div></div>
+   <div id="ctaa" class="abs" style="left:440px;top:1290px;font-size:120px">👇</div>`;
+  E.ctab=root.querySelector('#ctab');E.ctaa=root.querySelector('#ctaa');
+ },
+ anchor(name,t,H){const r=(H.S.rings||[]).find(x=>x.id===name);if(r)return{x:r.x+r.w/2,y:r.y+r.h/2,w:r.w,h:r.h};},
+ render(t,H){
+  const S=H.S,pop=(t0,t1)=>{if(t<t0||t>=t1)return 0;return Math.min(H.easeOut(H.prog(t,t0,0.22)),1-H.prog(t,t1-0.15,0.15));};
+  if(E.slotEls)(S.slots||[]).forEach((s,i)=>E.slotEls[i].style.opacity=(t>=s.t0&&t<s.t1)?1:0);
+  (S.rings||[]).forEach((r,i)=>{const k=pop(r.t0,r.t1);E.ringEls[i].style.opacity=k;E.ringEls[i].style.transform=`scale(${1.15-0.15*k})`;});
+  (S.blurs||[]).forEach((r,i)=>E.blurEls[i].style.opacity=(t>=r.t0&&t<r.t1)?1:0);
+  const ch=(S.chips||[]).find(c=>t>=c.t0&&t<c.t1);
+  if(ch){const k=pop(ch.t0,ch.t1);E.chip.style.opacity=k;E.chip.style.transform=`scale(${0.7+0.3*k})`;E.chip.firstChild.textContent=ch.n;E.chip.lastChild.textContent=ch.text;E.chip.firstChild.style.display=ch.n?'flex':'none';}else E.chip.style.opacity=0;
+  const hk=(S.hooks||[]).find(c=>t>=c.t0&&t<c.t1);
+  if(hk){const k=pop(hk.t0,hk.t1);E.hook.style.opacity=k;E.hook.style.transform=`scale(${1.2-0.2*k})`;E.hook.textContent=hk.text;}else E.hook.style.opacity=0;
+  const P=S.prompt;
+  if(P){const k=pop(P.t0,P.t1);E.pc.style.opacity=k;E.pc.style.transform=`translateY(${(1-k)*60}px)`;
+    E.lns.innerHTML=P.lines.filter(l=>t>=l.at).map((l,i)=>`<div class="ln"><span class="k">${i+1}.</span>${esc(H.typed(l.text,t,l.at,l.cps||32))}</div>`).join('');}
+  const c=S.cta;
+  if(c){const k=H.easeOut(H.prog(t,c.t0,0.3));E.cta.style.opacity=t>=c.t0?k:0;E.ctab.style.transform=`scale(${0.8+0.2*k}) translateY(${(1-k)*80}px)`;E.ctaa.style.transform=`translateY(${Math.sin(t*9)*16}px)`;}
+  if(E.vo){const v=(S.vo||[]).find(v=>t>=v.t0&&t<v.t1);E.vo.style.opacity=v?1:0;E.vo.textContent=v?v.text:'';}
+ },
+ cues(H){const S=H.S,o=[];(S.chips||[]).forEach(c=>o.push({t:c.t0,type:'chip_pop',note:'pop',text:c.text}));(S.rings||[]).forEach(r=>o.push({t:r.t0,type:'highlight',note:'soft click',text:r.label||''}));
+  if(S.prompt)S.prompt.lines.forEach(l=>o.push({t:l.at,type:'typing_start',note:'keyboard'}));(S.hooks||[]).forEach(h=>o.push({t:h.t0,type:'hook_slam',note:'impact'}));if(S.cta)o.push({t:S.cta.t0,type:'cta',note:'pop + ding'});return o.sort((a,b)=>a.t-b.t);}
+};
+})();
+</script>
+<script src="core.js"></script>

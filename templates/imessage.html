@@ -1,0 +1,92 @@
+<!doctype html><meta charset="utf-8">
+<style>
+*{box-sizing:border-box}
+body{font-family:Inter,"SF Pro Text",Roboto,Arial,sans-serif}
+.abs{position:absolute}
+.b{position:absolute;max-width:700px;padding:16px 28px;font-size:37px;line-height:46px;border-radius:44px;white-space:pre-wrap;word-wrap:break-word}
+.me{background:#0b84fe;color:#fff}.th{background:#e9e9eb;color:#000}
+</style>
+<script>
+window.DEVICE={w:1080,h:1920,bg:'#fff',radius:0};
+(function(){
+const esc=(s)=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+let E={},msgs=[];
+const GAP=6,GROUP=22,AREA_TOP=300,AREA_BOT=1920-150-34;
+window.TEMPLATE={
+ build(root,H){
+  const S=H.S;const c=S.contact||{name:'Contact'};
+  msgs=S.messages.map((m,i)=>({...m,i,typeAt:m.typeAt}));
+  root.innerHTML=`
+  <div class="abs" style="left:0;top:0;width:100%;height:290px;background:rgba(246,246,246,.96);border-bottom:1px solid #d1d1d6;z-index:5">
+    <div class="abs" style="left:44px;top:18px;font-size:36px;font-weight:600">${esc(S.clock||'9:41')}</div>
+    <div class="abs" style="right:44px;top:20px;font-size:30px;font-weight:600">􀙇 ▮▮▮ 5G ▭</div>
+    <div class="abs" style="left:36px;top:112px;font-size:46px;color:#0b84fe">‹ <span style="font-size:36px">${S.unread??3}</span></div>
+    <div class="abs" style="left:490px;top:78px;width:100px;height:100px;border-radius:50%;background:linear-gradient(#a5aab6,#858a96);color:#fff;font-size:44px;text-align:center;line-height:100px;font-weight:500">${esc((c.initials||c.name.split(' ').map(x=>x[0]).join('').slice(0,2)).toUpperCase())}</div>
+    <div class="abs" style="left:0;top:188px;width:100%;text-align:center;font-size:28px;color:#000">${esc(c.name)} <span style="color:#8e8e93">›</span></div>
+  </div>
+  <div id="area" class="abs" style="left:0;top:${AREA_TOP-10}px;width:100%;height:${AREA_BOT-AREA_TOP+10}px;overflow:hidden"><div id="stack" class="abs" style="left:0;top:0;width:100%"></div></div>
+  <div class="abs" style="left:0;bottom:0;width:100%;height:190px;background:#fff">
+    <div class="abs" style="left:30px;top:30px;width:76px;height:76px;border-radius:50%;background:#e9e9eb;text-align:center;line-height:70px;font-size:56px;color:#8e8e93">+</div>
+    <div class="abs" style="left:128px;top:28px;right:30px;height:82px;border:2px solid #c7c7cc;border-radius:44px"><div id="inp" class="abs" style="left:30px;right:100px;top:0;line-height:78px;font-size:36px;white-space:nowrap;overflow:hidden;color:#000"></div><div id="ph" class="abs" style="left:30px;top:0;line-height:78px;font-size:36px;color:#c7c7cc">iMessage</div>
+      <div id="snd" class="abs" style="right:8px;top:8px;width:62px;height:62px;border-radius:50%;background:#0b84fe;color:#fff;text-align:center;line-height:58px;font-size:40px;font-weight:700;opacity:0">↑</div></div>
+  </div>`;
+  E.stack=root.querySelector('#stack');E.inp=root.querySelector('#inp');E.ph=root.querySelector('#ph');E.snd=root.querySelector('#snd');
+  // timestamp header
+  E.ts=document.createElement('div');E.ts.style.cssText='position:absolute;left:0;width:100%;text-align:center;font-size:26px;color:#8e8e93;top:0';E.ts.innerHTML='<b>'+esc(S.dateLabel||'Today')+'</b> '+esc(S.timeLabel||'9:02 AM');E.stack.appendChild(E.ts);
+  E.typing=document.createElement('div');E.typing.className='b th';E.typing.style.cssText+=';left:36px;opacity:0;letter-spacing:6px;padding:14px 30px';E.typing.textContent='•••';E.stack.appendChild(E.typing);
+  E.status=document.createElement('div');E.status.style.cssText='position:absolute;right:40px;font-size:25px;color:#8e8e93;font-weight:500;opacity:0';E.stack.appendChild(E.status);
+  msgs.forEach(m=>{const d=document.createElement('div');d.className='b '+(m.from==='me'?'me':'th');d.textContent=m.text;d.style.opacity=0;E.stack.appendChild(d);m.el=d;});
+  // measure heights
+  E.stack.style.visibility='hidden';
+  msgs.forEach(m=>{m.el.style.opacity=1;m.h=m.el.offsetHeight;m.w=m.el.offsetWidth;});
+  E.typing.style.opacity=1;E.th=E.typing.offsetHeight;E.typing.style.opacity=0;
+  E.stack.style.visibility='';
+ },
+ place(t,H){
+  // y of each visible message at time t; typing bubble takes space just before its message
+  let y=60;const out={};
+  for(const m of msgs){
+    const showing=t>=m.at;const typing=m.from==='them'&&m.typingFrom!=null&&t>=m.typingFrom&&t<m.at;
+    if(!showing&&!typing)break;
+    const prev=msgs[m.i-1];const gap=prev&&prev.from===m.from&&prev.at<=t?GAP:GROUP;
+    y+=m.i?gap:0;out[m.i]={y,typing};
+    y+=typing?E.th:m.h;
+  }
+  out.total=y;return out;
+ },
+ anchor(name,t,H){
+  if(name==='input')return{x:600,y:1920-150+69,w:900,h:82};
+  if(name==='send')return{x:1080-30-8-31,y:1920-190+28+41,w:62,h:62};
+  if(name.startsWith('msg:')){const i=+name.slice(4);const P=this.place(t,H);const m=msgs[i];if(!P[i])return null;const off=Math.max(0,P.total+40-(AREA_BOT-AREA_TOP));const sx=m.from==='me'?1080-36-m.w/2:36+m.w/2;return{x:sx,y:AREA_TOP-10+P[i].y-off+m.h/2,w:m.w,h:m.h};}
+ },
+ render(t,H,root){
+  const P=this.place(t,H);
+  const off=Math.max(0,P.total+40-(AREA_BOT-AREA_TOP));
+  E.stack.style.transform=`translateY(${-off}px)`;
+  E.ts.style.top='10px';
+  let lastMe=null;
+  msgs.forEach(m=>{
+    const p=P[m.i];
+    if(!p||p.typing){m.el.style.opacity=0;return;}
+    const k=H.easeOut(H.prog(t,m.at,0.25));
+    m.el.style.opacity=k;m.el.style.top=p.y+'px';
+    if(m.from==='me'){m.el.style.right='36px';m.el.style.left='auto';m.el.style.transform=`scale(${0.85+0.15*k}) translateY(${(1-k)*30}px)`;m.el.style.transformOrigin='100% 100%';lastMe=m;}
+    else{m.el.style.left='36px';m.el.style.transform=`scale(${0.85+0.15*k})`;m.el.style.transformOrigin='0 100%';}
+  });
+  // typing indicator
+  const tp=msgs.find(m=>m.from==='them'&&P[m.i]&&P[m.i].typing);
+  if(tp){E.typing.style.top=P[tp.i].y+'px';E.typing.style.opacity=1;E.typing.textContent=['•  ','•• ','•••'][Math.floor(t*3)%3].replace(/ /g,'\u00a0');}else E.typing.style.opacity=0;
+  // delivered / read under last sent
+  if(lastMe){const p=P[lastMe.i];const read=lastMe.readAt!=null&&t>=lastMe.readAt;const dl=t>=lastMe.at+0.5;
+    E.status.style.top=(p.y+lastMe.h+6)+'px';E.status.style.opacity=dl?1:0;E.status.innerHTML=read?'Read '+esc(lastMe.readLabel||'9:03 AM'):'Delivered';}
+  else E.status.style.opacity=0;
+  // input bar: typing the next outgoing message
+  let cur=null;for(const m of msgs){if(m.from==='me'&&m.typeAt!=null&&t>=m.typeAt&&t<m.at)cur=m;}
+  if(cur){const s=H.typed(cur.text,t,cur.typeAt,cur.cps||20);E.inp.textContent=s;E.ph.style.opacity=0;E.snd.style.opacity=1;}
+  else{E.inp.textContent='';E.ph.style.opacity=1;E.snd.style.opacity=0;}
+ },
+ cues(H){const o=[];for(const m of H.S.messages){if(m.from==='me'){if(m.typeAt!=null)o.push({t:m.typeAt,type:'typing_start'});o.push({t:m.at,type:'sms_sent',note:'swoosh'});}else o.push({t:m.at,type:'sms_received',note:'tri-tone'});}return o;}
+};
+})();
+</script>
+<script src="core.js"></script>

@@ -1,0 +1,12 @@
+{
+ "template": "stat_card",
+ "duration": 5,
+ "kicker": "I TEXTED 100 MILLIONAIRES",
+ "value": 37,
+ "of": 100,
+ "label": "REPLIED",
+ "sub": "asked each for $1",
+ "layout": "grid",
+ "at": 0.6,
+ "dur": 2.8
+}
