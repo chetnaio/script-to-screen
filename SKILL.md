@@ -5,7 +5,7 @@ description: Turns a script or video idea into exact, realistic screen footage a
 
 # Script to screen
 
-Project: /home/user/script-to-screen (code, templates, fonts, examples; the home folder carries over when the computer is rebuilt; GitHub: pengirlchetna/script-to-screen, private, main). Needs python3 playwright with Chromium and ffmpeg, both on this computer. If the folder is ever missing, say so to Chetna before rebuilding anything: the spec format and UI measurements are in this skill's references. Read the project's references before using or extending it:
+Project: /home/user/script-to-screen (code, templates, fonts, examples; the home folder carries over when the computer is rebuilt; GitHub: chetnaio/script-to-screen, private, main). Needs python3 playwright with Chromium and ffmpeg, both on this computer. If the folder is ever missing, say so to Chetna before rebuilding anything: the spec format and UI measurements are in this skill's references. Read the project's references before using or extending it:
 - references/runable-reel.md (also in this skill): the Runable walkthrough reel, spec fields, anchors, what is real vs recreated
 - references/templates.md: every template's scene fields
 - references/new-template.md: cloning a new UI
